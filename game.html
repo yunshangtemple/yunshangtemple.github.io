@@ -327,7 +327,7 @@ function buildMonk(robeColor,hatColor){const g=new THREE.Group();
     cyl(.11,.13,.5,new THREE.MeshStandardMaterial({color:0x5d4632}),0,-.22,0,8,l);box(.2,.1,.34,new THREE.MeshStandardMaterial({color:0x3a2c17}),0,-.48,.05,l);return l}
   const legL=leg(-1),legR=leg(1);
   g.userData={hips,torso,armL,armR,legL,legR,headG};return g}
-const monk=buildMonk(0xd97c26,0xd9b96a);monk.position.set(0,0,26);scene.add(monk);
+const monk=buildMonk(0xd97c26,0xd9b96a);monk.position.set(0,0,26);monk.scale.setScalar(1.12);scene.add(monk);
 let monkSit=false,bowK=0;
 /* ---- NPC 僧人 ---- */
 const NPC_LINES=["阿弥陀佛 🙏","施主，慢走","心静，自然凉","今日宜上香","一步一脚印","莫向外求"];
@@ -512,12 +512,10 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
     if(nearStation)txt=nearStation.id==="fish"&&!nearStation.done()?`木鱼 · 按 E 敲（已敲 ${fishCount}/10）`:`${nearStation.name} · 按 E ${nearStation.act}`;
     else if(target)txt=`下一站：${target.name} · ${Math.round(bd===1e9?0:Math.hypot(target.x-monk.position.x,target.z-monk.position.z))} 米`;
     if(txt!==promptCache){promptCache=txt;setPrompt(txt||null)}}
-  /* 相机 */
+  /* 相机：刚性跟随（直接定位，杜绝漂移） */
   shake=Math.max(0,shake-dt*1.4);
   const shx=(Math.random()-.5)*shake*.3,shy=(Math.random()-.5)*shake*.2;
-  const tx=Math.max(-24,Math.min(24,monk.position.x)),tz=Math.max(-14,Math.min(33,monk.position.z));
-  camera.position.lerp(new THREE.Vector3(tx+shx,15.5,monk.position.z+9.5+shy),.07);
-  camera.position.x=Math.max(-26,Math.min(26,camera.position.x));camera.position.z=Math.max(-24,Math.min(42,camera.position.z));
+  camera.position.set(monk.position.x+shx,15.5,monk.position.z+9.5+shy);
   camera.lookAt(monk.position.x+shx,0,monk.position.z-1.6);
   renderer.render(scene,camera)}
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
