@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>云上清凉寺 · 网上寺庙 | 上香 敲木鱼 抽签 许愿</title>
 <meta name="description" content="一座开在云端的寺庙：签到、净手、敲钟、上香、拜佛、木鱼、念珠、抽签、许愿、放灯、打坐——完整的礼佛流程，做成一个安静的小游戏。">
+<meta property="og:title" content="云上清凉寺 Qingliang Temple Online">
+<meta property="og:description" content="An online temple: check in, purify, ring the bell, offer incense, bow, wooden fish, prayer beads, fortune sticks, wishes, river lanterns, meditation. Earn merit and rise in rank.">
+<meta property="og:image" content="https://yunshangtemple.github.io/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#f7efda">
 <style>
 :root{
   --ink:#2b2118; --ink2:#5a4632; --paper:#f6efe3; --paper2:#efe4cf;
@@ -184,6 +192,7 @@ footer a{color:var(--gold);text-decoration:none}
     <div class="pill">🔥 连签 <b id="uiStreak">0</b> 天</div>
     <a class="pill" href="game.html" style="text-decoration:none;background:linear-gradient(180deg,#d9a441,#b3771d);color:#fff;border-color:#8a6a1c">🎮 3D 游戏版</a>
     <button class="iconbtn" id="soundBtn" title="声音开关">🔔</button>
+    <button class="iconbtn" id="langBtn" title="Language" style="font-size:13px;font-weight:700;width:auto;padding:0 10px">EN</button>
   </div>
 </header>
 
@@ -295,40 +304,43 @@ function waterSnd(){if(!soundOn)return;try{const c=ac(),t=c.currentTime;const nb
   const g=c.createGain();g.gain.value=.3;ns.connect(f).connect(g).connect(c.destination);ns.start(t);}catch(e){}}
 
 /* ================= 功德与等级 ================= */
-const LEVELS=[[0,"初入山门"],[100,"虔诚香客"],[300,"静心居士"],[800,"持戒行者"],[2000,"慈悲行者"],[5000,"般若智者"],[10000,"清净自在"]];
+let LANG=localStorage.getItem("templeLang")||(((navigator.language||"zh").toLowerCase().startsWith("zh"))?"zh":"en");
+const EN={};
+function tt(s){return LANG==="en"?(EN[s]||s):s}
+const LEVELS=[[0,"初入山门","Newcomer"],[100,"虔诚香客","Devout Visitor"],[300,"静心居士","Calm Practitioner"],[800,"持戒行者","Disciplined Walker"],[2000,"慈悲行者","Compassionate Walker"],[5000,"般若智者","Wisdom Keeper"],[10000,"清净自在","Pure & Free"]];
 function levelOf(m){let cur=LEVELS[0],nx=null;for(let i=0;i<LEVELS.length;i++){if(m>=LEVELS[i][0]){cur=LEVELS[i];nx=LEVELS[i+1]||null}}return{cur,nx}}
 function floater(host,txt){const r=host.getBoundingClientRect(),f=document.createElement("div");f.className="floater";f.textContent=txt;
   f.style.left=(r.width/2-20+Math.random()*40)+"px";f.style.top="30px";host.appendChild(f);setTimeout(()=>f.remove(),1150)}
-function addMerit(n,host){S.merit+=n;if(host)floater(host,"功德 +"+n);renderTop();save();checkAch()}
+function addMerit(n,host){S.merit+=n;if(host)floater(host,(LANG==="en"?"Merit +":"功德 +")+n);renderTop();save();checkAch()}
 function renderTop(){$("#uiMerit").textContent=S.merit;$("#uiStreak").textContent=S.streak;
-  const{cur,nx}=levelOf(S.merit);$("#uiLevel").textContent=cur[1];$("#lvName").textContent=cur[1];
+  const{cur,nx}=levelOf(S.merit);$("#uiLevel").textContent=cur[LANG==="en"?2:1];$("#lvName").textContent=cur[LANG==="en"?2:1];
   if(nx){$("#lvNext").textContent=nx[0]-S.merit;$("#lvFill").style.width=Math.min(100,(S.merit-cur[0])/(nx[0]-cur[0])*100)+"%";}
   else{$("#lvNext").textContent="—（已至圆满）";$("#lvFill").style.width="100%"}}
 
 /* ================= 礼佛之旅 ================= */
-const FLOW=[["checkin","签到","🙏"],["wash","净手","💧"],["bell","敲钟","🔔"],["incense","上香","🪔"],["bow","拜佛","🧎"],["fish","木鱼","🐟"],["beads","念珠","📿"],["fortune","抽签","🎋"],["wish","许愿","🏮"],["lantern","放灯","🪷"],["meditate","打坐","🧘"]];
+const FLOW=[["checkin","签到","🙏","Check in"],["wash","净手","💧","Purify hands"],["bell","敲钟","🔔","Ring the bell"],["incense","上香","🪔","Offer incense"],["bow","拜佛","🧎","Bow"],["fish","木鱼","🐟","Wooden fish"],["beads","念珠","📿","Prayer beads"],["fortune","抽签","🎋","Fortune stick"],["wish","许愿","🏮","Make a wish"],["lantern","放灯","🪷","River lantern"],["meditate","打坐","🧘","Meditate"]];
 function journeyDone(id){S.journey[id]=true;save();renderJourney();questProgress(id);
-  if(FLOW.every(f=>S.journey[f[0]])&&!S.journey._full){S.journey._full=true;addMerit(30);modal("今日圆满 🎉","十一处礼佛之旅全部走完，功德 +30。\n心诚则灵，愿你把这份安静带回生活里。");ding()}}
+  if(FLOW.every(f=>S.journey[f[0]])&&!S.journey._full){S.journey._full=true;addMerit(30);modal(LANG==="en"?"Journey Complete 🎉":"今日圆满 🎉",LANG==="en"?"All eleven stations complete — Merit +30.\nMay you carry this quiet back into your day.":"十一处礼佛之旅全部走完，功德 +30。\n心诚则灵，愿你把这份安静带回生活里。");ding()}}
 function renderJourney(){$("#jDate").textContent=S.journeyDate;const box=$("#jSteps");box.innerHTML="";
   const nextId=(FLOW.find(f=>!S.journey[f[0]])||[])[0];
-  FLOW.forEach(([id,nm,ic])=>{const d=document.createElement("div");d.className="step"+(S.journey[id]?" done":id===nextId?" now":"");
-    d.innerHTML=`<span class="ic">${ic}</span><div class="nm">${nm}</div>`;d.onclick=()=>{const el=document.getElementById("card-"+id);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})};box.appendChild(d)});
+  FLOW.forEach(([id,nm,ic,en])=>{const d=document.createElement("div");d.className="step"+(S.journey[id]?" done":id===nextId?" now":"");
+    d.innerHTML=`<span class="ic">${ic}</span><div class="nm">${LANG==="en"?en:nm}</div>`;d.onclick=()=>{const el=document.getElementById("card-"+id);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})};box.appendChild(d)});
   const done=FLOW.filter(f=>S.journey[f[0]]).length;$("#jBarFill").style.width=(done/FLOW.length*100)+"%";
-  $("#jNote").textContent=done===FLOW.length?"今日礼佛之旅已圆满，明日再来。🙏":`已完成 ${done} / ${FLOW.length} 处 —— 下一处：${(FLOW.find(f=>!S.journey[f[0]])||[])[1]||""}`}
+  $("#jNote").textContent=done===FLOW.length?(LANG==="en"?"Today's journey is complete — see you tomorrow. 🙏":"今日礼佛之旅已圆满，明日再来。🙏"):(LANG==="en"?`Completed ${done} / ${FLOW.length} — next: ${(FLOW.find(f=>!S.journey[f[0]])||[])[3]||""}`:`已完成 ${done} / ${FLOW.length} 处 —— 下一处：${(FLOW.find(f=>!S.journey[f[0]])||[])[1]||""}`)}
 
 /* ================= 今日功课 ================= */
 const QPOOL=[
- {id:"q_incense",ic:"🪔",txt:"上香 1 次",goal:1,hook:"incense"},{id:"q_bell",ic:"🔔",txt:"敲钟 3 声",goal:3,hook:"bell"},
- {id:"q_fish",ic:"🐟",txt:"敲木鱼 50 下",goal:50,hook:"fish"},{id:"q_beads",ic:"📿",txt:"数满一串念珠（108）",goal:1,hook:"beads"},
- {id:"q_bow",ic:"🧎",txt:"礼拜 3 次",goal:3,hook:"bow"},{id:"q_fortune",ic:"🎋",txt:"抽签 1 次",goal:1,hook:"fortune"},
- {id:"q_wish",ic:"🏮",txt:"许一个愿",goal:1,hook:"wish"},{id:"q_lantern",ic:"🪷",txt:"放一盏河灯",goal:1,hook:"lantern"},
- {id:"q_med",ic:"🧘",txt:"打坐 1 次",goal:1,hook:"meditate"},{id:"q_wash",ic:"💧",txt:"净手 1 次",goal:1,hook:"wash"}];
+ {id:"q_incense",ic:"🪔",txt:"上香 1 次",en:"Offer incense once",goal:1,hook:"incense"},{id:"q_bell",ic:"🔔",txt:"敲钟 3 声",en:"Ring the bell 3 times",goal:3,hook:"bell"},
+ {id:"q_fish",ic:"🐟",txt:"敲木鱼 50 下",en:"Knock the wooden fish 50 times",goal:50,hook:"fish"},{id:"q_beads",ic:"📿",txt:"数满一串念珠（108）",en:"Count a full string of beads (108)",goal:1,hook:"beads"},
+ {id:"q_bow",ic:"🧎",txt:"礼拜 3 次",en:"Bow 3 times",goal:3,hook:"bow"},{id:"q_fortune",ic:"🎋",txt:"抽签 1 次",en:"Draw a fortune stick",goal:1,hook:"fortune"},
+ {id:"q_wish",ic:"🏮",txt:"许一个愿",en:"Make a wish",goal:1,hook:"wish"},{id:"q_lantern",ic:"🪷",txt:"放一盏河灯",en:"Release a river lantern",goal:1,hook:"lantern"},
+ {id:"q_med",ic:"🧘",txt:"打坐 1 次",en:"Meditate once",goal:1,hook:"meditate"},{id:"q_wash",ic:"💧",txt:"净手 1 次",en:"Purify hands once",goal:1,hook:"wash"}];
 function ensureQuests(){if(S.questsDate===todayStr()&&S.quests.length)return;
   const seed=[...QPOOL].sort(()=>Math.random()-.5).slice(0,3);S.quests=seed.map(q=>({...q,prog:0,claimed:false}));S.questsDate=todayStr();save()}
 function questProgress(hook,amt=1){let changed=false;S.quests.forEach(q=>{if(q.hook===hook&&!q.claimed&&q.prog<q.goal){q.prog=Math.min(q.goal,q.prog+amt);changed=true}});if(changed){save();renderQuests()}}
 function renderQuests(){ensureQuests();const box=$("#questList");box.innerHTML="";
   S.quests.forEach((q,i)=>{const d=document.createElement("div");d.className="quest";
-    d.innerHTML=`<span class="qic">${q.ic}</span><span>${q.txt}</span><span class="qp">${q.prog}/${q.goal}</span>`;
+    d.innerHTML=`<span class="qic">${q.ic}</span><span>${LANG==="en"?(QPOOL.find(x=>x.id===q.id)||{}).en||q.txt:q.txt}</span><span class="qp">${q.prog}/${q.goal}</span>`;
     const b=document.createElement("button");b.className="claim";b.textContent=q.claimed?"已领 ✓":"领 +10";
     b.disabled=!(q.prog>=q.goal&&!q.claimed);b.onclick=()=>{q.claimed=true;addMerit(10);toast("功课完成，功德 +10");renderQuests()};
     d.appendChild(b);box.appendChild(d)})}
@@ -347,9 +359,10 @@ const ACHS=[
  ["a_med","入定一刻","累计打坐 30 分钟",()=>S.medMinutes>=30,"🧘"],
  ["a_merit1000","功德千重","总功德达到 1000",()=>S.merit>=1000,"🪷"],
  ["a_full","一日圆满","一天内走完礼佛之旅",()=>!!S.journey._full,"☀️"]];
-function checkAch(){ACHS.forEach(([id,nm,ds,fn])=>{if(!S.ach.includes(id)&&fn()){S.ach.push(id);save();renderBadges();toast("🏅 成就解锁："+nm)}})}
-function renderBadges(){const box=$("#badgeList");box.innerHTML="";ACHS.forEach(([id,nm,ds,,ic])=>{const got=S.ach.includes(id);
-  const d=document.createElement("div");d.className="badge"+(got?" got":"");d.title=ds;d.innerHTML=`<div class="bic">${ic}</div>${nm}`;box.appendChild(d)})}
+const ACHS_EN=[["First Visit","Visit Qingliang Temple for the first time"],["Hundred Knocks","Knock the wooden fish 100 times in total"],["Thousand Knocks","Knock the wooden fish 1,000 times in total"],["108 Beads","Count a full string of 108 beads"],["Beads in Hand","Count 10 full strings in total"],["Three-Day Pact","Check in 3 days in a row"],["Seven-Day Practice","Check in 7 days in a row"],["A Heart's Wish","Make 5 wishes"],["Tube Regular","Draw 10 fortune sticks in total"],["A Moment of Stillness","Meditate 30 minutes in total"],["Thousandfold Merit","Reach 1,000 total merit"],["One Perfect Day","Complete the full temple journey in one day"]];
+function checkAch(){ACHS.forEach(([id,nm,ds,fn],ai)=>{if(!S.ach.includes(id)&&fn()){S.ach.push(id);save();renderBadges();toast("🏅 "+(LANG==="en"?"Achievement unlocked: ":"成就解锁：")+(LANG==="en"?ACHS_EN[ai][0]:nm))}})}
+function renderBadges(){const box=$("#badgeList");box.innerHTML="";ACHS.forEach(([id,nm,ds,,ic],ai)=>{const got=S.ach.includes(id);
+  const d=document.createElement("div");d.className="badge"+(got?" got":"");d.title=LANG==="en"?ACHS_EN[ai][1]:ds;d.innerHTML=`<div class="bic">${ic}</div>${LANG==="en"?ACHS_EN[ai][0]:nm}`;box.appendChild(d)})}
 
 /* ================= 仪式卡片 ================= */
 const CARDS=[
@@ -364,9 +377,22 @@ const CARDS=[
  ["wish","🏮 许愿挂牌","把愿望挂起来","写下心愿，挂上许愿墙。愿望说出口，就完成了一半。"],
  ["lantern","🪷 放河灯","顺水而去","把心事写在河灯上，放它顺水漂走，烦恼也一起漂走。"],
  ["meditate","🧘 禅定打坐","呼吸之间","跟着圆环呼吸，打坐片刻。铃响为止，什么都不想。"]];
+const CARDS_EN=[
+ ["checkin","🙏 Gate Check-in","First thing each day","Arrive at the gate before the morning bell. Check in daily for +10 merit, with streak bonuses."],
+ ["wash","💧 Purify Hands","Before the rituals","Wash away the dust — and the irritation — before entering. Tap the basin three times."],
+ ["bell","🔔 Ring the Bell","Bell sound, lighter worries","Three tolls to wake the dreamer. Strike hard and listen to the echo."],
+ ["incense","🪔 Offer Incense","Three sticks","Choose an incense and light three sticks yourself. As the smoke rises, tell the Buddha what is on your mind."],
+ ["bow","🧎 Bow at the Hall","Three bows","Bow three times: gratitude, repentance, and a vow."],
+ ["fish","🐟 Wooden Fish","Merit +1","An electronic wooden fish. Each knock, a little more stillness. Spacebar works too."],
+ ["beads","📿 Prayer Beads","One hundred and eight","One bead, one breath of attention. A full string is 108. No rushing."],
+ ["fortune","🎋 Fortune Stick","Sincerity answers","Shake the tube and draw a stick. For fun only — the road is still yours to walk."],
+ ["wish","🏮 Make a Wish","Hang it up","Write a wish and hang it on the wishing wall. A wish spoken is halfway granted."],
+ ["lantern","🪷 River Lantern","Drift away","Write what weighs on you, set the lantern afloat, and let the river take it."],
+ ["meditate","🧘 Meditate","Between breaths","Breathe with the ring for a while. Until the bell, think of nothing."]];
 const grid=$("#cards");
-CARDS.forEach(([id,title,tag,desc])=>{const s=document.createElement("section");s.className="card";s.id="card-"+id;
-  s.innerHTML=`<h3>${title}<span class="tag">${tag}</span></h3><p class="desc">${desc}</p><div class="stage" id="stage-${id}"></div>`;grid.appendChild(s)});
+CARDS.forEach(([id,title,tag,desc],ci)=>{const s=document.createElement("section");s.className="card";s.id="card-"+id;
+  const C=LANG==="en"?CARDS_EN[ci]:[id,title,tag,desc];
+  s.innerHTML=`<h3>${C[1]}<span class="tag">${C[2]}</span></h3><p class="desc">${C[3]}</p><div class="stage" id="stage-${id}"></div>`;grid.appendChild(s)});
 
 /* ---- 签到 ---- */
 (function(){const st=$("#stage-checkin");const wk=["日","一","二","三","四","五","六"];
@@ -504,12 +530,37 @@ const FORTUNES=[
  ["中签","签诗：山外青山楼外楼\n强中自有强中手","人外有人，心态放平。学别人的长处，比赢过别人重要。"],
  ["中平签","签诗：两岸猿声啼不住\n轻舟已过万重山","难关其实已经过去大半了，你只是还没回过神。回头看看，走了多远。"],
  ["上签","签诗：等闲识得东风面\n万紫千红总是春","春天不远了。把门窗打开，把计划拿出来晒晒太阳。"]];
+const FORTUNES_EN=[
+ ["Excellent","Riding high on the spring breeze,\nseeing all the capital's flowers in a day","The wind is at your back. Go for what you want — and leave a flower for those behind you."],
+ ["Excellent","A sword's edge comes from grinding;\nplum fragrance from bitter cold","The hard stretch is nearly over. Hold steady for this last part — the fragrance is coming."],
+ ["Great","Mountains and rivers with no way through —\nthen willows, flowers, another village","Don't give up yet. Around the next bend, the road appears."],
+ ["Great","A time will come to ride the long wind\nand waves, sails set for the open sea","Your moment is on its way. Learn what you must, prepare what you can."],
+ ["Great","After a thousand washings,\nthe gold finally shows","Cut away what doesn't matter. What remains is your gold."],
+ ["Good","No bone-deep cold,\nno plum fragrance","It is cold right now, but the direction is right. Keep walking."],
+ ["Good","A true friend across the sea\nis as close as a neighbor","A friend can help with this. Don't carry it all alone."],
+ ["Fair","Walk to where the water ends;\nsit and watch the clouds rise","Things have plateaued. Sit down, rest, and the answer will surface on its own."],
+ ["Fair","To see a thousand miles,\nclimb one more floor","To see further, stand higher. Investing in yourself is this stick's answer."],
+ ["Fair","Don't say you started early —\nothers started earlier","Neither panic nor pride. Walk at your own pace."],
+ ["Fair","What comes from paper is shallow;\ntrue knowing comes from doing","Thinking it a hundred times is worth less than doing it once. Take the first step today."],
+ ["Fair · Steady","Picking chrysanthemums by the east fence,\nat ease before the southern mountain","This stick advises slowness. A good day to rest early."],
+ ["Fair · Steady","A young lotus shows its tip;\na dragonfly already stands on it","A promising start has appeared. Don't force its growth — guard it."],
+ ["Fair · Steady","Wildfire cannot burn it all;\nthe spring breeze brings it back","Setbacks are temporary. Your roots are still there."],
+ ["Low — take care","The roof leaks in night-long rain;\nthe late boat meets a headwind","Defend, don't attack, for now. Avoid big decisions; guard your sleep and health."],
+ ["Low — take care","Fortune rarely doubles;\ntroubles rarely come alone","Not a lucky stick — but a stick is only a stick. Keep a low profile and leave yourself margin."],
+ ["Low — take care","Cutting water with a sword makes it flow more;\ndrowning sorrow deepens it","Don't fight worry with the wrong tools. Sleep, walk, let it pass."],
+ ["Fair","Swallows from grand halls of old\nnow nest in ordinary homes","Fortunes rotate. Don't look down on yourself in hard times, or on others in good ones."],
+ ["Great","One meeting of golden wind and jade dew\noutshines countless worldly moments","A fine encounter awaits — a person, or an opportunity."],
+ ["Good","Why is the pond so clear?\nLiving water flows from the source","Read a book, learn a skill — let fresh water in."],
+ ["Excellent","Borrow the good wind's strength\nand rise to the blue clouds","There is a tailwind to borrow. Move with the trend, not against it."],
+ ["Fair","Beyond the mountains, more mountains;\nbeyond the strong, the stronger","There is always someone stronger. Stay level; learn from others rather than only beating them."],
+ ["Fair · Steady","Gibbons cry from both banks, but the light boat\nhas passed ten thousand mountains","The hardest part is already behind you. Look back at how far you've come."],
+ ["Great","When you know the east wind's face,\nevery color is spring","Spring is not far. Take your plans out into the sun."]];
 (function(){const st=$("#stage-fortune");
   st.innerHTML=`<div class="tube" id="tube">🎋</div><p class="stat">默念所问之事，点签筒摇签</p><div id="fortuneBox" style="width:100%"></div>`;
   const btn=document.createElement("button");btn.className="bigbtn";btn.textContent="摇 签";st.appendChild(btn);
   let drawing=false;
   btn.onclick=()=>{if(drawing)return;drawing=true;const t=$("#tube");t.classList.add("shake");knockSnd();
-    setTimeout(()=>{t.classList.remove("shake");const f=FORTUNES[Math.floor(Math.random()*FORTUNES.length)];S.fortunes++;
+    setTimeout(()=>{t.classList.remove("shake");const fi=Math.floor(Math.random()*FORTUNES.length);const f=(LANG==="en"?FORTUNES_EN:FORTUNES)[fi];S.fortunes++;
       $("#fortuneBox").innerHTML=`<div class="fortune"><div class="lv">${f[0]}</div><div class="poem">${f[1].replace("签诗：","")}</div><div class="jie"><b>解签：</b>${f[2]}</div></div>`;
       addMerit(3,st);journeyDone("fortune");ding();drawing=false;save()},1100)}})();
 
@@ -551,6 +602,16 @@ const FORTUNES=[
       $("#medStat").textContent=`累计打坐 ${S.medMinutes} 分钟`;btn.textContent="开始打坐";c.textContent="圆满";toast("打坐圆满，功德 +10");remain=total}},1000)}})();
 
 /* ================= 初始化 ================= */
+/* ================= 双语（DOM 翻译层） ================= */
+const DICT={"云上清凉寺":"Qingliang Temple","清凉寺":"Qingliang Temple","大雄宝殿":"Main Hall","钟楼":"Bell Tower","山门":"Temple Gate","宝鼎":"Incense Burner","阿弥陀佛":"Amitabha","静坐":"Sit in stillness","🪷 功德":"🪷 Merit","🔥 连签":"🔥 Streak","天":"days","当前称号":"Current title","，距下一称号还差":" — next title in ","功德。":" merit.","—（已至圆满）":"— (highest reached)","🚶 今日礼佛之旅":"🚶 Today's Temple Journey","按顺序走完十一处，今日功课圆满，另有圆满功德相赠。":"Complete all eleven stations in order for a completion merit bonus.","📜 今日功课":"📜 Daily Quests","每日刷新":" · refreshes daily","每天随机三项功课，完成领取额外功德。":"Three random quests each day — finish them for bonus merit.","🏅 修行成就":"🏅 Achievements","许愿墙还空着，来挂第一块牌。":"The wishing wall is empty — hang the first plaque.","🌙 放生池 · 河灯顺水而去":"🌙 Release Pond · lanterns drifting away","🎮 3D 游戏版":"🎮 3D Game","轻点水盆净手：":"Tap the basin to purify: ","已敲":"Rung ","/ 3 声":"/ 3 tolls","今日已敲":"Today: ","下 · 累计":" knocks · total ","已拜":"Bows: ","/ 3 拜":"/ 3 bows","/ 108 · 已数满":"/ 108 · complete","选香后点「点香」":"Choose an incense, then light it","点香":"Light","沉香":"Agarwood","檀香":"Sandalwood","莲花":"Lotus","桂花":"Osmanthus","签 到":"Check in","今日已签到 ✓":"Checked in ✓","连签":"Streak "," 天，明日再来。":" days — see you tomorrow.","已连签":"Streak "," 天，签到功德 +10 起。":" days · check-in merit +10 & up.","摇 签":"Shake & Draw","默念所问之事，点签筒摇签":"Think of your question, then tap the tube","解签：":"Reading: ","挂上许愿墙":"Hang on the Wall","写下你的心愿（40 字以内）……":"Write your wish (max 40 chars)…","1 分钟":"1 min","3 分钟":"3 min","5 分钟":"5 min","已领 ✓":"Claimed ✓","领 +10":"Claim +10","功课完成，功德 +10":"Quest done · Merit +10","一串念珠数满，功德 +10":"Full string counted · Merit +10","三拜礼成，功德 +6":"Three bows · Merit +6","上香礼成，功德 +5":"Incense offered · Merit +5","净手礼成，功德 +2":"Hands purified · Merit +2","钟声三响，功德 +9":"Three bell tolls · Merit +9","愿望已挂上墙，功德 +3":"Wish hung · Merit +3","打坐圆满，功德 +10":"Meditation complete · Merit +10","河灯放出去了，功德 +5":"Lantern released · Merit +5","先写下心愿再挂牌 🙏":"Write your wish first 🙏","一炷香燃尽，功德 +5。明日可再来上香。":"The incense burned out · Merit +5. Come again tomorrow.","今日已上过香，余香未散。":"Incense already offered today — its fragrance lingers.","好":"OK","写下你的心愿……":"Write your wish…","欢迎来到云上清凉寺 🙏":"Welcome to Qingliang Temple 🙏","这里是一座开在云端的小庙。\n从山门签到开始，依次净手、敲钟、上香、拜佛、敲木鱼、数念珠、抽签、许愿、放河灯、打坐——走完今日礼佛之旅，攒功德、升称号、解锁成就。\n\n不急，慢慢来。先去签个到吧。":"A small temple in the clouds.\nStart at the gate: check in, purify your hands, ring the bell, offer incense, bow, knock the wooden fish, count beads, draw a fortune, make a wish, release a lantern, meditate — complete today's journey to earn merit, titles and achievements.\n\nNo hurry. Check in first.","云上清凉寺 · 一座开在云端的小庙 —— 上香、敲钟、木鱼、念珠、抽签、许愿、放灯、打坐，皆是游戏，图个心静。":"Qingliang Temple — a small temple in the clouds. Incense, bells, wooden fish, beads, fortunes, wishes, lanterns, meditation: a game, for a quieter mind.","玩法参考了开源与公开作品：Still Temple（静寺）、Temple of Merit、Zen Temple、Incense Offering 等，在此致谢。":"Inspired by open works — Still Temple, Temple of Merit, Zen Temple, Incense Offering — with thanks.","进度只保存在你自己的浏览器里，不收集任何信息。愿你今日无烦忧。🙏":"Progress is saved only in your own browser; nothing is collected. May your day be free of worries. 🙏"};
+const DREG=[[/^签到成功，功德 \+(\d+)（连签 (\d+) 天）$/,m=>`Checked in · Merit +${m[1]} (${m[2]}-day streak)`],[/^累计打坐 (\d+) 分钟$/,m=>`Meditated ${m[1]} min in total`],[/^周([日一二三四五六])$/,m=>({日:"Sun",一:"Mon",二:"Tue",三:"Wed",四:"Thu",五:"Fri",六:"Sat"})[m[1]]]];
+function trText(s){const t=s.trim();if(!t||!/[一-鿿]/.test(t))return s;if(DICT[t])return s.replace(t,DICT[t]);for(const[re,fn]of DREG){const m=t.match(re);if(m)return s.replace(t,fn(m))}return s}
+function trNode(n){if(n.nodeType===3){const v=trText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}else if(n.nodeType===1&&n.tagName!=="SCRIPT"&&n.tagName!=="STYLE"){if(n.placeholder&&DICT[n.placeholder])n.placeholder=DICT[n.placeholder];n.childNodes.forEach(trNode)}}
+$("#langBtn").textContent=LANG==="en"?"中文":"EN";
+$("#langBtn").onclick=()=>{localStorage.setItem("templeLang",LANG==="en"?"zh":"en");location.reload()};
+if(LANG==="en"){document.title="Qingliang Temple Online | Incense · Wooden Fish · Fortunes · Wishes";
+  new MutationObserver(ms=>{for(const m of ms){m.addedNodes.forEach(trNode);if(m.type==="characterData")trNode(m.target)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  trNode(document.body)}
 renderTop();renderJourney();renderQuests();renderBadges();checkAch();
 if(!localStorage.getItem("templeVisited")){localStorage.setItem("templeVisited","1");
   setTimeout(()=>modal("欢迎来到云上清凉寺 🙏","这里是一座开在云端的小庙。\n从山门签到开始，依次净手、敲钟、上香、拜佛、敲木鱼、数念珠、抽签、许愿、放河灯、打坐——走完今日礼佛之旅，攒功德、升称号、解锁成就。\n\n不急，慢慢来。先去签个到吧。"),600)}
@@ -583,14 +644,16 @@ if(!localStorage.getItem("templeVisited")){localStorage.setItem("templeVisited",
     requestAnimationFrame(loop)})(0);
   const FLOWIDS=["checkin","wash","bell","incense","bow","fish","beads","fortune","wish","lantern","meditate"];
   const NAMES={checkin:"签到",wash:"净手",bell:"敲钟",incense:"上香",bow:"拜佛",fish:"木鱼",beads:"念珠",fortune:"抽签",wish:"许愿",lantern:"放灯",meditate:"打坐"};
+  const NAMES_EN={checkin:"Check in",wash:"Purify hands",bell:"Ring the bell",incense:"Offer incense",bow:"Bow",fish:"Wooden fish",beads:"Prayer beads",fortune:"Fortune stick",wish:"Make a wish",lantern:"River lantern",meditate:"Meditate"};
+  const ENMODE=(typeof LANG!=="undefined"&&LANG==="en");
   const chip=document.createElement("button");chip.id="nextChip";document.body.appendChild(chip);
   function readSave(){try{return JSON.parse(localStorage.getItem("templeSaveV1")||"{}")}catch(e){return{}}}
   function refresh(){const sv=readSave(),j=sv.journey||{};const nx=FLOWIDS.find(id=>!j[id]);
     const steps=document.querySelectorAll("#jSteps .step");
     steps.forEach((el,i)=>el.classList.toggle("next",FLOWIDS[i]===nx));
-    if(nx){chip.style.display="block";chip.textContent="▶ 下一站："+NAMES[nx];
+    if(nx){chip.style.display="block";chip.textContent=ENMODE?"▶ Next: "+NAMES_EN[nx]:"▶ 下一站："+NAMES[nx];
       chip.onclick=()=>{const c=document.getElementById("card-"+nx);if(c){c.scrollIntoView({behavior:"smooth",block:"center"});c.classList.remove("flash");void c.offsetWidth;c.classList.add("flash")}}}
-    else{chip.textContent="☀️ 今日礼佛已圆满";chip.onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+    else{chip.textContent=ENMODE?"☀️ Journey complete today":"☀️ 今日礼佛已圆满";chip.onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
       if(sv.journeyDate&&localStorage.getItem("templeBurst")!==sv.journeyDate){localStorage.setItem("templeBurst",sv.journeyDate);burst=300}}}
   setInterval(refresh,900);setTimeout(refresh,400);
 })();
