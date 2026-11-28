@@ -130,7 +130,7 @@ const FORTUNES=[
 /* ================= 3D 世界 v2 ================= */
 if(typeof THREE==="undefined"){$("#loading").innerHTML="<div style='font-size:40px'>🙏</div><div>3D 引擎加载失败，多半是网络问题。<br>请刷新重试，或先玩 <a href='index.html' style='color:#f3d98b'>经典版（2D）</a>。</div>";throw new Error("no three")}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ec2de);scene.fog=new THREE.Fog(0xa8c6de,75,150);
-const camera=new THREE.PerspectiveCamera(46,innerWidth/innerHeight,.1,320);
+const camera=new THREE.PerspectiveCamera(46,innerWidth/innerHeight,.1,320);camera.position.set(0,15.5,35.5);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
@@ -288,9 +288,9 @@ const cushions=[];
 function corridor(x){const g=new THREE.Group();g.position.set(x,0,4);scene.add(g);
   for(let i=0;i<6;i++)box(.42,3.4,.42,M.red,-1.4,1.7,-22+i*9.4,g),box(.42,3.4,.42,M.red,1.4,1.7,-22+i*9.4,g);
   box(3.4,.16,50,M.wood,0,3.55,1.5,g);
-  const slabL=box(2.5,.16,50,M.roof,-.95,4.35,1.5,g);slabL.rotation.z=.55;
-  const slabR=box(2.5,.16,50,M.roof,.95,4.35,1.5,g);slabR.rotation.z=-.55;
-  box(.34,.26,50,M.darkWood,0,4.95,1.5,g)}
+  const slabL=box(2.9,.16,50,M.roof,-1,4.4,1.5,g);slabL.rotation.z=.6;
+  const slabR=box(2.9,.16,50,M.roof,1,4.4,1.5,g);slabR.rotation.z=-.6;
+  box(.26,.22,50,M.darkWood,0,5.15,1.5,g)}
 corridor(-16.5);corridor(16.5);
 /* ---- 树木 / 灯笼柱 / 草丛 ---- */
 pineTree(-33,23,1.25);pineTree(33,25,1.15);pineTree(-34,-7,1.35);pineTree(34,-27,1.25);pineTree(-14,-30,1.05);pineTree(15,30,.95);pineTree(31,17,1.05);pineTree(-31,-26,1.1);
@@ -516,9 +516,9 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   shake=Math.max(0,shake-dt*1.4);
   const shx=(Math.random()-.5)*shake*.3,shy=(Math.random()-.5)*shake*.2;
   const tx=Math.max(-24,Math.min(24,monk.position.x)),tz=Math.max(-14,Math.min(33,monk.position.z));
-  camera.position.lerp(new THREE.Vector3(tx+shx,21.5,monk.position.z+13+shy),.07);
-  camera.position.x=Math.max(-26,Math.min(26,camera.position.x));camera.position.z=Math.max(-20,Math.min(46,camera.position.z));
-  camera.lookAt(monk.position.x+shx,0,monk.position.z-2.2);
+  camera.position.lerp(new THREE.Vector3(tx+shx,15.5,monk.position.z+9.5+shy),.07);
+  camera.position.x=Math.max(-26,Math.min(26,camera.position.x));camera.position.z=Math.max(-24,Math.min(42,camera.position.z));
+  camera.lookAt(monk.position.x+shx,0,monk.position.z-1.6);
   renderer.render(scene,camera)}
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 setInterval(()=>{if(Math.random()<.6)chirp()},8000);
