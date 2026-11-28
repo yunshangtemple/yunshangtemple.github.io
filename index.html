@@ -555,5 +555,45 @@ renderTop();renderJourney();renderQuests();renderBadges();checkAch();
 if(!localStorage.getItem("templeVisited")){localStorage.setItem("templeVisited","1");
   setTimeout(()=>modal("欢迎来到云上清凉寺 🙏","这里是一座开在云端的小庙。\n从山门签到开始，依次净手、敲钟、上香、拜佛、敲木鱼、数念珠、抽签、许愿、放河灯、打坐——走完今日礼佛之旅，攒功德、升称号、解锁成就。\n\n不急，慢慢来。先去签个到吧。"),600)}
 </script>
+<style>
+.card{animation:cardIn .55s cubic-bezier(.2,.8,.3,1) both}
+.card:nth-child(2){animation-delay:.05s}.card:nth-child(3){animation-delay:.1s}.card:nth-child(4){animation-delay:.15s}
+.card:nth-child(5){animation-delay:.2s}.card:nth-child(6){animation-delay:.25s}.card:nth-child(7){animation-delay:.3s}
+.card:nth-child(8){animation-delay:.35s}.card:nth-child(9){animation-delay:.4s}.card:nth-child(10){animation-delay:.45s}.card:nth-child(11){animation-delay:.5s}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.step.next{border-color:#b3541e;background:#ffeec9;box-shadow:0 0 0 3px rgba(217,164,65,.35);animation:nextPulse 1.6s ease-in-out infinite}
+@keyframes nextPulse{50%{box-shadow:0 0 0 6px rgba(217,164,65,.12)}}
+.card.flash{animation:flashRing 1.2s ease-in-out 2}
+@keyframes flashRing{50%{box-shadow:0 0 0 6px rgba(179,84,30,.45)}}
+#nextChip{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;background:linear-gradient(180deg,#d9a441,#b3771d);color:#fff;border:none;border-radius:999px;padding:11px 22px;font-size:14.5px;font-weight:700;box-shadow:0 6px 18px rgba(90,60,10,.4);cursor:pointer;font-family:inherit}
+#petalCv{position:fixed;inset:0;pointer-events:none;z-index:5}
+</style>
+<script>
+/* ===== 2D 版氛围升级：落瓣 + 下一步指引 ===== */
+(function(){
+  const cv=document.createElement("canvas");cv.id="petalCv";document.body.appendChild(cv);
+  const g=cv.getContext("2d");let W,H;function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener("resize",rs);
+  const petals=[];for(let i=0;i<22;i++)petals.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,s:5+Math.random()*7,vy:.35+Math.random()*.6,ph:Math.random()*7,rot:Math.random()*7});
+  let burst=0;
+  (function loop(t){g.clearRect(0,0,W,H);const n=burst>0?60:22;if(burst>0)burst--;
+    for(let i=0;i<Math.max(n,petals.length);i++){let p=petals[i];if(!p){p=petals[i]={x:Math.random()*W,y:-10,s:5+Math.random()*7,vy:.5+Math.random()*.9,ph:Math.random()*7,rot:0}}
+      p.y+=p.vy;p.x+=Math.sin(t/1600+p.ph)*.5;p.rot+=.01;if(p.y>H+14){p.y=-12;p.x=Math.random()*W}
+      g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.fillStyle="rgba(240,170,185,.75)";
+      g.beginPath();g.ellipse(0,0,p.s,p.s*.55,0,0,7);g.fill();g.restore()}
+    requestAnimationFrame(loop)})(0);
+  const FLOWIDS=["checkin","wash","bell","incense","bow","fish","beads","fortune","wish","lantern","meditate"];
+  const NAMES={checkin:"签到",wash:"净手",bell:"敲钟",incense:"上香",bow:"拜佛",fish:"木鱼",beads:"念珠",fortune:"抽签",wish:"许愿",lantern:"放灯",meditate:"打坐"};
+  const chip=document.createElement("button");chip.id="nextChip";document.body.appendChild(chip);
+  function readSave(){try{return JSON.parse(localStorage.getItem("templeSaveV1")||"{}")}catch(e){return{}}}
+  function refresh(){const sv=readSave(),j=sv.journey||{};const nx=FLOWIDS.find(id=>!j[id]);
+    const steps=document.querySelectorAll("#jSteps .step");
+    steps.forEach((el,i)=>el.classList.toggle("next",FLOWIDS[i]===nx));
+    if(nx){chip.style.display="block";chip.textContent="▶ 下一站："+NAMES[nx];
+      chip.onclick=()=>{const c=document.getElementById("card-"+nx);if(c){c.scrollIntoView({behavior:"smooth",block:"center"});c.classList.remove("flash");void c.offsetWidth;c.classList.add("flash")}}}
+    else{chip.textContent="☀️ 今日礼佛已圆满";chip.onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+      if(sv.journeyDate&&localStorage.getItem("templeBurst")!==sv.journeyDate){localStorage.setItem("templeBurst",sv.journeyDate);burst=300}}}
+  setInterval(refresh,900);setTimeout(refresh,400);
+})();
+</script>
 </body>
 </html>

@@ -14,13 +14,14 @@ canvas{display:block}
 .chip{background:rgba(253,246,227,.93);border:1.5px solid #c9a86a;border-radius:999px;padding:5px 13px;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .chip b{color:#b3541e;font-size:15px}
 .chip a{color:#8a6a1c;text-decoration:none}
-#journeyBar{position:fixed;left:10px;top:52px;z-index:10;background:rgba(253,246,227,.93);border:1.5px solid #c9a86a;border-radius:14px;padding:9px 11px;max-width:172px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#journeyBar{position:fixed;left:10px;top:52px;z-index:10;background:rgba(253,246,227,.93);border:1.5px solid #c9a86a;border-radius:14px;padding:9px 11px;max-width:178px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 #journeyBar h4{font-size:13px;color:#8a6a1c;margin-bottom:5px}
-#journeyBar .jitem{font-size:12px;padding:2.5px 0;color:#7a6a4a;display:flex;justify-content:space-between;gap:6px}
+#journeyBar .jitem{font-size:12px;padding:2.5px 0;color:#7a6a4a}
 #journeyBar .jitem.done{color:#3d7a1e;font-weight:700}
+#journeyBar .jitem.next{color:#b3541e;font-weight:800}
 #journeyBar .jbar{height:7px;background:#e8dcbc;border-radius:99px;overflow:hidden;margin-top:6px}
 #journeyBar .jbar i{display:block;height:100%;background:linear-gradient(90deg,#d9a441,#b3541e);width:0%}
-#prompt{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:11;background:rgba(40,28,10,.88);color:#ffe9b0;border:1.5px solid #d9a441;border-radius:999px;padding:9px 20px;font-size:15px;font-weight:700;display:none;box-shadow:0 4px 16px rgba(0,0,0,.4);white-space:nowrap}
+#prompt{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:11;background:rgba(40,28,10,.88);color:#ffe9b0;border:1.5px solid #d9a441;border-radius:999px;padding:9px 20px;font-size:15px;font-weight:700;display:none;box-shadow:0 4px 16px rgba(0,0,0,.4);white-space:nowrap;max-width:94vw}
 #actBtn{position:fixed;right:18px;bottom:96px;z-index:12;width:78px;height:78px;border-radius:50%;border:3px solid #f3d98b;background:radial-gradient(circle at 35% 30%,#e8b34b,#b3541e);color:#fff;font-size:17px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.45);display:none;cursor:pointer}
 #actBtn:active{transform:scale(.94)}
 #joy{position:fixed;left:20px;bottom:24px;z-index:12;width:118px;height:118px;border-radius:50%;background:rgba(253,246,227,.16);border:2px solid rgba(253,246,227,.4);display:none}
@@ -38,18 +39,21 @@ canvas{display:block}
 #floatLayer{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
 .floatM{position:absolute;font-weight:800;color:#ffdf6b;text-shadow:0 1px 3px rgba(0,0,0,.6);animation:fup 1.15s ease-out forwards;font-size:17px}
 @keyframes fup{to{transform:translateY(-56px);opacity:0}}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:8;background:radial-gradient(circle,transparent 42%,rgba(24,16,4,.55) 100%);opacity:0;transition:opacity 1.2s}
 #loading{position:fixed;inset:0;background:#241a0c;color:#f3d98b;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;z-index:99;font-size:16px;text-align:center;padding:20px}
 #loading .spin{font-size:44px;animation:sp 1.6s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-@media (max-width:640px){#journeyBar{max-width:138px;top:96px}#journeyBar .jitem{font-size:11px}#help{display:none}}
+@media (max-width:640px){#journeyBar{max-width:142px;top:96px}#journeyBar .jitem{font-size:11px}#help{display:none}}
 </style>
 </head>
 <body>
 <div id="game"></div>
+<div id="vignette"></div>
 <div class="hud">
   <span class="chip">🪷 功德 <b id="uiMerit">0</b></span>
   <span class="chip">称号 <b id="uiLevel">初入山门</b></span>
   <span class="chip">连签 <b id="uiStreak">0</b> 天</span>
+  <span class="chip">🫘 菩提子 <b id="uiBeads">0</b>/12</span>
   <span class="chip"><a href="index.html">经典版（2D）</a></span>
   <span class="chip" id="soundChip" style="cursor:pointer;pointer-events:auto">🔊 声音开</span>
 </div>
@@ -57,7 +61,7 @@ canvas{display:block}
 <div id="prompt"></div>
 <button id="actBtn">礼佛</button>
 <div id="joy"><div id="joyKnob"></div></div>
-<div id="help">WASD / 方向键走动 · 走近发光的法器按 E 礼佛 · 手机用左下摇杆</div>
+<div id="help">WASD / 方向键走动 · 跟着金色箭头去下一站 · 走近光圈按 E 礼佛 · 顺路捡菩提子</div>
 <div id="floatLayer"></div>
 <div id="toast"></div>
 <div id="modalMask"><div id="modal"><h3 id="mTitle"></h3><div class="mbody" id="mBody"></div><input id="mInput" style="display:none" maxlength="40" placeholder="写下你的心愿……"><button id="mOk">好</button></div></div>
@@ -66,37 +70,36 @@ canvas{display:block}
 <script src="three.min.js"></script>
 <script>
 "use strict";
-/* ============ 存档（与经典版共用 templeSaveV1） ============ */
 const $=s=>document.querySelector(s);
 function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-const DEF={merit:0,knocks:0,knockMeritDate:"",knockMeritToday:0,beadRounds:0,fortunes:0,wishes:[],lanterns:0,medMinutes:0,checkin:{},streak:0,lastCheckin:"",ach:{},quests:null,questDate:"",journey:{},journeyDate:"",sound:true};
+const DEF={merit:0,knocks:0,knockMeritDate:"",knockMeritToday:0,beadRounds:0,fortunes:0,wishes:[],lanterns:0,medMinutes:0,checkin:{},streak:0,lastCheckin:"",ach:{},quests:null,questDate:"",journey:{},journeyDate:"",sound:true,beadsDate:"",beadsGot:[]};
 let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem("templeSaveV1")||"{}"))}catch(e){S=Object.assign({},DEF)}
 function save(){try{localStorage.setItem("templeSaveV1",JSON.stringify(S))}catch(e){}}
 if(S.journeyDate!==todayStr()){S.journey={};S.journeyDate=todayStr();save()}
+if(S.beadsDate!==todayStr()){S.beadsDate=todayStr();S.beadsGot=[];save()}
 const LEVELS=[[0,"初入山门"],[100,"虔诚香客"],[300,"静心居士"],[800,"持戒行者"],[2000,"慈悲行者"],[5000,"般若智者"],[10000,"清净自在"]];
 function levelOf(m){let c=LEVELS[0];for(const L of LEVELS)if(m>=L[0])c=L;return c[1]}
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),2400)}
 function modal(title,body,center){$("#mTitle").textContent=title;const b=$("#mBody");b.textContent=body;b.className="mbody"+(center?" center":"");$("#mInput").style.display="none";$("#modalMask").style.display="flex";return new Promise(res=>{$("#mOk").onclick=()=>{$("#modalMask").style.display="none";res($("#mInput").value)}})}
-function modalInput(title,body){$("#mTitle").textContent=title;const b=$("#mBody");b.textContent=body;b.className="mbody";const inp=$("#mInput");inp.style.display="block";inp.value="";$("#modalMask").style.display="flex";setTimeout(()=>inp.focus(),80);return new Promise(res=>{$("#mOk").onclick=()=>{$("#modalMask").style.display="none";res(inp.value.trim())}})}
+function modalInput(title,body,ph){$("#mTitle").textContent=title;const b=$("#mBody");b.textContent=body;b.className="mbody";const inp=$("#mInput");inp.style.display="block";inp.value="";inp.placeholder=ph||"写下你的心愿……";$("#modalMask").style.display="flex";setTimeout(()=>inp.focus(),80);return new Promise(res=>{$("#mOk").onclick=()=>{$("#modalMask").style.display="none";res(inp.value.trim())}})}
 function floatMerit(n,x,y){const d=document.createElement("div");d.className="floatM";d.textContent="功德 +"+n;d.style.left=(x||innerWidth/2-30)+"px";d.style.top=(y||innerHeight/2)+"px";$("#floatLayer").appendChild(d);setTimeout(()=>d.remove(),1200)}
 function addMerit(n){S.merit+=n;save();renderTop();floatMerit(n)}
-function renderTop(){$("#uiMerit").textContent=S.merit;$("#uiLevel").textContent=levelOf(S.merit);$("#uiStreak").textContent=S.streak;$("#soundChip").textContent=S.sound?"🔊 声音开":"🔇 静音"}
+function renderTop(){$("#uiMerit").textContent=S.merit;$("#uiLevel").textContent=levelOf(S.merit);$("#uiStreak").textContent=S.streak;$("#uiBeads").textContent=S.beadsGot.length;$("#soundChip").textContent=S.sound?"🔊 声音开":"🔇 静音"}
 $("#soundChip").onclick=()=>{S.sound=!S.sound;save();renderTop()};
-/* ============ 音效（WebAudio 合成） ============ */
 let AC=null;function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
 function tone(f,t0,dur,type,vol,slideTo){if(!S.sound)return;try{const c=ac(),o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,c.currentTime+t0);if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,c.currentTime+t0+dur);g.gain.setValueAtTime(vol,c.currentTime+t0);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t0+dur);o.connect(g).connect(c.destination);o.start(c.currentTime+t0);o.stop(c.currentTime+t0+dur+.05)}catch(e){}}
 function knockSnd(){tone(720,0,.09,"triangle",.5,180);tone(1500,0,.04,"square",.12,700)}
 function ding(){tone(1568,0,1.1,"sine",.22);tone(2093,.02,1,"sine",.1)}
 function waterSnd(){tone(480,0,.25,"sine",.16,190);tone(760,.07,.2,"sine",.1,260)}
+function chirp(){if(!S.sound)return;const f=2100+Math.random()*700;tone(f,0,.09,"sine",.05,f*.72);tone(f*1.06,.13,.08,"sine",.04,f*.8)}
 function bellSnd(big){if(!S.sound)return;try{const c=ac(),t=c.currentTime;[196,294,392,587,880].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f*(big?0.75:1);g.gain.setValueAtTime(.20/(i+1),t);g.gain.exponentialRampToValueAtTime(.0001,t+2.6-i*.25);o.connect(g).connect(c.destination);o.start(t);o.stop(t+2.8)});tone(98,0,2.2,"triangle",.2)}catch(e){}}
-/* ============ 礼佛之旅 ============ */
 const FLOW=[["checkin","签到"],["wash","净手"],["bell","敲钟"],["incense","上香"],["bow","拜佛"],["fish","木鱼"],["beads","念珠"],["fortune","抽签"],["wish","许愿"],["lantern","放灯"],["meditate","打坐"]];
-function renderJourney(){const done=FLOW.filter(f=>S.journey[f[0]]).length;
-  $("#jList").innerHTML=FLOW.map(f=>`<div class="jitem${S.journey[f[0]]?" done":""}"><span>${S.journey[f[0]]?"✅":"▫️"} ${f[1]}</span></div>`).join("");
+function nextStep(){for(const f of FLOW)if(!S.journey[f[0]])return f[0];return null}
+function renderJourney(){const done=FLOW.filter(f=>S.journey[f[0]]).length,nx=nextStep();
+  $("#jList").innerHTML=FLOW.map(f=>`<div class="jitem${S.journey[f[0]]?" done":f[0]===nx?" next":""}">${S.journey[f[0]]?"✅":f[0]===nx?"▶️":"▫️"} ${f[1]}</div>`).join("");
   $("#jFill").style.width=(done/FLOW.length*100)+"%"}
 function journeyDone(id){if(S.journey[id])return;S.journey[id]=true;save();renderJourney();refreshRings();
   if(FLOW.every(f=>S.journey[f[0]])){addMerit(30);setTimeout(()=>modal("☀️ 今日礼佛圆满","你陪小和尚走完了全程：签到、净手、敲钟、上香、拜佛、木鱼、念珠、抽签、许愿、放灯、打坐。\n\n圆满功德 +30 已入账。明日山门再开，记得来签到连签。",true),700)}}
-/* ============ 签文 ============ */
 const FORTUNES=[
  ["上上签","春风得意马蹄疾，一日看尽长安花","眼下正是顺风之时，想做的事放手去做，但记得给后来者留一朵花。"],
  ["上上签","宝剑锋从磨砺出，梅花香自苦寒来","苦日子快熬出头了。最后这一程最难走，稳住，香自来。"],
@@ -124,217 +127,304 @@ const FORTUNES=[
  ["上签","等闲识得东风面，万紫千红总是春","春天不远了。把计划拿出来晒晒太阳。"]];
 </script>
 <script>
-/* ============ 3D 世界 ============ */
+/* ================= 3D 世界 v2 ================= */
 if(typeof THREE==="undefined"){$("#loading").innerHTML="<div style='font-size:40px'>🙏</div><div>3D 引擎加载失败，多半是网络问题。<br>请刷新重试，或先玩 <a href='index.html' style='color:#f3d98b'>经典版（2D）</a>。</div>";throw new Error("no three")}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc3dd);scene.fog=new THREE.Fog(0x9fc3dd,70,140);
-const camera=new THREE.PerspectiveCamera(46,innerWidth/innerHeight,.1,300);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ec2de);scene.fog=new THREE.Fog(0xa8c6de,75,150);
+const camera=new THREE.PerspectiveCamera(46,innerWidth/innerHeight,.1,320);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
 $("#game").appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xeaf4ff,0x77683f,.95));
-const sun=new THREE.DirectionalLight(0xfff2d8,.85);sun.position.set(30,46,18);scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xdceeff,0x77683f,.8));
+const sun=new THREE.DirectionalLight(0xffe3b3,1.15);sun.position.set(34,42,20);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-52;sun.shadow.camera.right=52;sun.shadow.camera.top=52;sun.shadow.camera.bottom=-52;sun.shadow.camera.far=130;sun.shadow.bias=-0.0006;scene.add(sun);
 const texLoader=new THREE.TextureLoader();
 function tex(p,rx,ry){const t=texLoader.load(p);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.encoding=THREE.sRGBEncoding;return t}
-const T={grass:tex("grass.jpg",10,9),stone:tex("stone.jpg",7,9),roof:tex("roof.jpg",3,2),buddha:tex("buddha.jpg")};
-const M={grass:new THREE.MeshLambertMaterial({map:T.grass}),stone:new THREE.MeshLambertMaterial({map:T.stone}),
- roof:new THREE.MeshLambertMaterial({map:T.roof}),wall:new THREE.MeshLambertMaterial({color:0xe9dfc8}),
- wood:new THREE.MeshLambertMaterial({color:0x8a5a36}),darkWood:new THREE.MeshLambertMaterial({color:0x5d4632}),
- red:new THREE.MeshLambertMaterial({color:0xa63d2a}),gold:new THREE.MeshLambertMaterial({color:0xd9a441,emissive:0x553d00}),
- bronze:new THREE.MeshLambertMaterial({color:0x7d6642}),stoneGrey:new THREE.MeshLambertMaterial({color:0x9a958a}),
- leaf:new THREE.MeshLambertMaterial({color:0x4d7a35}),trunk:new THREE.MeshLambertMaterial({color:0x6d4c2f}),
- water:new THREE.MeshLambertMaterial({color:0x3f7ea6,transparent:true,opacity:.85}),white:new THREE.MeshLambertMaterial({color:0xf5efe0})};
-function box(w,h,d,mat,x,y,z,parent){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);(parent||scene).add(m);return m}
-function cyl(rt,rb,h,mat,x,y,z,seg,parent){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||18),mat);m.position.set(x,y,z);(parent||scene).add(m);return m}
-function sph(r,mat,x,y,z,parent){const m=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),mat);m.position.set(x,y,z);(parent||scene).add(m);return m}
-function pyramidRoof(w,h,d,x,y,z,parent){const m=new THREE.Mesh(new THREE.ConeGeometry(1,1,4),M.roof);m.scale.set(w,h,d);m.rotation.y=Math.PI/4;m.position.set(x,y,z);(parent||scene).add(m);return m}
+const T={grass:tex("grass.jpg",11,10),stone:tex("stone.jpg",7,9),roof:tex("roof.jpg",3,2),buddha:tex("buddha.jpg"),wood:tex("wood.jpg",1,1),wall:tex("wall.jpg",3,1)};
+const M={grass:new THREE.MeshStandardMaterial({map:T.grass,roughness:1}),stone:new THREE.MeshStandardMaterial({map:T.stone,roughness:.95}),
+ roof:new THREE.MeshStandardMaterial({map:T.roof,roughness:.9}),wall:new THREE.MeshStandardMaterial({map:T.wall,roughness:.95}),
+ wood:new THREE.MeshStandardMaterial({map:T.wood,roughness:.85}),darkWood:new THREE.MeshStandardMaterial({color:0x4f3823,roughness:.9}),
+ red:new THREE.MeshStandardMaterial({color:0x9e3226,roughness:.7}),gold:new THREE.MeshStandardMaterial({color:0xd9a441,roughness:.35,metalness:.55,emissive:0x44300a}),
+ bronze:new THREE.MeshStandardMaterial({color:0x8a6f42,roughness:.45,metalness:.6}),stoneGrey:new THREE.MeshStandardMaterial({color:0x9a958a,roughness:1}),
+ leaf:new THREE.MeshStandardMaterial({color:0x4d7a35,roughness:1}),leaf2:new THREE.MeshStandardMaterial({color:0x5d8a3d,roughness:1}),
+ trunk:new THREE.MeshStandardMaterial({color:0x6d4c2f,roughness:1}),water:new THREE.MeshStandardMaterial({color:0x3f7ea6,roughness:.15,metalness:.1,transparent:true,opacity:.82}),
+ paper:new THREE.MeshStandardMaterial({color:0xf3e5c3,roughness:.9,emissive:0x554411,emissiveIntensity:.35}),white:new THREE.MeshStandardMaterial({color:0xf5efe0,roughness:.8})};
+function box(w,h,d,mat,x,y,z,parent){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m}
+function cyl(rt,rb,h,mat,x,y,z,seg,parent){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||18),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m}
+function sph(r,mat,x,y,z,parent){const m=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),mat);m.position.set(x,y,z);m.castShadow=true;(parent||scene).add(m);return m}
+function roofUnit(w,h,d,x,y,z,parent){const g=new THREE.Group();g.position.set(x,y,z);(parent||scene).add(g);
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(1,1,4),M.roof);cone.scale.set(w,h,d);cone.rotation.y=Math.PI/4;cone.castShadow=true;g.add(cone);
+  [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(c=>{const e=box(.16,.16,1.5,M.darkWood,c[0]*w*.62,h*.06,c[1]*d*.62,g);e.rotation.y=Math.atan2(c[0],c[1]);e.rotation.x=c[1]*.5;e.rotation.z=-c[0]*.5});
+  const ridge=box(.22,.3,Math.min(w,d)*.8,M.darkWood,0,h*.55,0,g);return g}
 function makeLabel(text,scale){const cv=document.createElement("canvas");cv.width=256;cv.height=72;const g=cv.getContext("2d");
-  g.fillStyle="rgba(43,32,14,.82)";g.beginPath();g.roundRect(6,6,244,60,16);g.fill();g.strokeStyle="#d9a441";g.lineWidth=3;g.stroke();
+  g.fillStyle="rgba(43,32,14,.85)";g.beginPath();g.roundRect(6,6,244,60,16);g.fill();g.strokeStyle="#d9a441";g.lineWidth=3;g.stroke();
   g.fillStyle="#ffe9b0";g.font="bold 34px 'PingFang SC','Microsoft YaHei',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(text,128,38);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false}));sp.scale.set(scale||6.4,(scale||6.4)*.28,1);return sp}
-function pineTree(x,z,s){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s||1);
-  cyl(.16,.22,2.2,M.trunk,0,1.1,0,8,g);[2.6,3.6,4.5].forEach((y,i)=>{const c=new THREE.Mesh(new THREE.ConeGeometry(1.7-i*.35,1.9,10),M.leaf);c.position.y=y;g.add(c)});scene.add(g)}
+function lattice(parent,x,y,z,w,h){const f=box(w,h,.12,M.wood,x,y,z,parent);const p=box(w*.82,h*.8,.06,M.paper,x,y,z+.05,parent);return f}
+function doorUnit(parent,x,y,z,w,h){box(w,h,.16,M.darkWood,x,y,z,parent);const k1=sph(.09,M.gold,x-w*.22,y,z+.14,parent);const k2=sph(.09,M.gold,x+w*.22,y,z+.14,parent)}
+function lantern(parent,x,y,z,s){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(s||1);parent.add(g);
+  cyl(.03,.03,.4,M.darkWood,0,.35,0,6,g);const b=sph(.34,new THREE.MeshStandardMaterial({color:0xd8433a,emissive:0x771100,roughness:.6}),0,0,0,g);b.scale.y=1.15;
+  box(.2,.08,.2,M.gold,0,.42,0,g);box(.16,.14,.16,M.red,0,-.45,0,g);return g}
+function pineTree(x,z,s){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s||1);scene.add(g);
+  cyl(.16,.24,2.4,M.trunk,0,1.2,0,8,g);[[2.9,1.9],[3.9,1.5],[4.8,1.1]].forEach(p=>{const c=new THREE.Mesh(new THREE.ConeGeometry(p[1],1.6,10),M.leaf);c.position.y=p[0];c.castShadow=true;g.add(c)});return g}
 const obstacles=[];function block(x,z,r){obstacles.push({x,z,r})}
-/* ---- 地面与围墙 ---- */
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(130,110),M.grass);ground.rotation.x=-Math.PI/2;scene.add(ground);
-const plaza=new THREE.Mesh(new THREE.PlaneGeometry(30,40),M.stone);plaza.rotation.x=-Math.PI/2;plaza.position.set(0,.02,2);scene.add(plaza);
-const path=new THREE.Mesh(new THREE.PlaneGeometry(7,14),M.stone);path.rotation.x=-Math.PI/2;path.position.set(0,.03,26);scene.add(path);
-box(76,3,.8,M.wall,0,1.5,-33);box(76,3,.8,M.wall,0,1.5,33);box(.8,3,66,M.wall,-38,1.5,0);box(.8,3,66,M.wall,38,1.5,0);
-box(76,.5,.95,M.darkWood,0,3.1,-33);box(76,.5,.95,M.darkWood,0,3.1,33);
-/* ---- 山门 ---- */
-const gate=new THREE.Group();gate.position.set(0,0,31);scene.add(gate);
-box(1.1,4.6,1.1,M.red,-3.4,2.3,0,gate);box(1.1,4.6,1.1,M.red,3.4,2.3,0,gate);
-box(10.5,1,1.6,M.darkWood,0,4.9,0,gate);pyramidRoof(8.6,2.6,5.4,0,6.6,0,gate);
-const gateSign=makeLabel("山 门",5);gateSign.position.set(0,4.9,1.2);gate.add(gateSign);block(0,31,1);block(-3.4,31,1.2);block(3.4,31,1.2);
+/* ---- 地面 ---- */
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(140,120),M.grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const plaza=new THREE.Mesh(new THREE.PlaneGeometry(30,40),M.stone);plaza.rotation.x=-Math.PI/2;plaza.position.set(0,.02,2);plaza.receiveShadow=true;scene.add(plaza);
+const path=new THREE.Mesh(new THREE.PlaneGeometry(7,14),M.stone);path.rotation.x=-Math.PI/2;path.position.set(0,.03,26);path.receiveShadow=true;scene.add(path);
+const pathN=new THREE.Mesh(new THREE.PlaneGeometry(6,10),M.stone);pathN.rotation.x=-Math.PI/2;pathN.position.set(0,.03,-13);scene.add(pathN);
+/* ---- 围墙 ---- */
+box(78,3.2,.9,M.wall,0,1.6,-34);box(78,3.2,.9,M.wall,-19.5,1.6,34);box(78,3.2,.9,M.wall,19.5,1.6,34);
+box(.9,3.2,68,M.wall,-39,1.6,0);box(.9,3.2,68,M.wall,39,1.6,0);
+box(78,.55,1.1,M.darkWood,0,3.4,-34);box(78,.55,1.1,M.darkWood,0,3.4,34);box(1.1,.55,68,M.darkWood,-39,3.4,0);box(1.1,.55,68,M.darkWood,39,3.4,0);
+/* ---- 山门 + 石狮 ---- */
+const gate=new THREE.Group();gate.position.set(0,0,32.5);scene.add(gate);
+box(9.5,1,4.4,M.stoneGrey,0,.5,0,gate);
+box(1.15,5,1.15,M.red,-3.6,3,0,gate);box(1.15,5,1.15,M.red,3.6,3,0,gate);
+box(11,1.1,2,M.wood,0,5.6,0,gate);roofUnit(9.4,2.8,6,0,7.4,0,gate);roofUnit(5.6,2,4,0,9.6,0,gate);
+const gateSign=makeLabel("山 门",5.4);gateSign.position.set(0,5.6,1.6);gate.add(gateSign);
+function lion(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+  box(1,1.1,1.5,M.stoneGrey,0,.55,.2,g);sph(.5,M.stoneGrey,0,1.35,-.55,g);sph(.18,M.stoneGrey,.3,.95,-.95,g);sph(.18,M.stoneGrey,-.3,.95,-.95,g);
+  box(.5,.7,.9,M.stoneGrey,0,.35,.95,g);const ear1=sph(.13,M.stoneGrey,.28,1.8,-.55,g);const ear2=sph(.13,M.stoneGrey,-.28,1.8,-.55,g);block(x,z,1.1)}
+lion(-5.6,29.5);lion(5.6,29.5);block(-3.6,32.5,1.2);block(3.6,32.5,1.2);
 /* ---- 大雄宝殿 ---- */
-const hall=new THREE.Group();hall.position.set(0,0,-24);scene.add(hall);
-box(24,1,13,M.stoneGrey,0,.5,0,hall);box(20,.5,10,M.stoneGrey,0,1.25,0,hall);
-box(21,5.5,.7,M.wall,0,4.2,-5,hall);box(.7,5.5,10.5,M.wall,-10.2,4.2,0,hall);box(.7,5.5,10.5,M.wall,10.2,4.2,0,hall);
-[-9,-4.5,0,4.5,9].forEach(x=>cyl(.34,.38,5.5,M.red,x,4.2,4.9,12,hall));
-box(21.5,.8,11.5,M.darkWood,0,7.2,0,hall);pyramidRoof(17.5,4.6,10.5,0,9.8,0,hall);pyramidRoof(11,3.2,7,0,13,0,hall);
-const hallSign=makeLabel("大雄宝殿",8);hallSign.position.set(0,6.4,5.6);hall.add(hallSign);
-const buddha=new THREE.Mesh(new THREE.PlaneGeometry(8.4,10.5),new THREE.MeshBasicMaterial({map:T.buddha}));
-buddha.position.set(0,5.4,-4.5);hall.add(buddha);
-const glow=new THREE.PointLight(0xffc873,1.1,20);glow.position.set(0,4.5,1);hall.add(glow);
-box(6,.9,1.6,M.darkWood,0,1.9,-2.6,hall); // 供桌
-block(0,-24,7.5);block(-8,-24,3);block(8,-24,3);
-/* ---- 香炉（广场中央） ---- */
+const hall=new THREE.Group();hall.position.set(0,0,-25);scene.add(hall);
+box(26,1,14,M.stoneGrey,0,.5,0,hall);box(22,.5,11,M.stoneGrey,0,1.25,0,hall);
+for(let i=0;i<4;i++){const st=box(9-i*.8,.26,1.1,M.stoneGrey,0,1.05-i*.26,7.6+i*1.05,hall)}
+box(22,6,.8,M.wall,0,4.5,-5.2,hall);box(.8,6,11,M.wall,-10.6,4.5,0,hall);box(.8,6,11,M.wall,10.6,4.5,0,hall);
+[-9.5,-4.75,0,4.75,9.5].forEach(x=>{cyl(.36,.42,6,M.red,x,4.5,5.2,12,hall);cyl(.5,.5,.3,M.gold,x,1.6,5.2,12,hall);cyl(.5,.5,.3,M.gold,x,7.3,5.2,12,hall)});
+doorUnit(hall,-5.5,4.2,5.35,3.6,5.4);doorUnit(hall,5.5,4.2,5.35,3.6,5.4);
+lattice(hall,-8.6,5,-5.55,3,2.6).rotation.y=Math.PI;lattice(hall,8.6,5,-5.55,3,2.6).rotation.y=Math.PI;
+box(23,.9,12.5,M.wood,0,7.9,0,hall);roofUnit(19,5,11.5,0,10.6,0,hall);roofUnit(12,3.4,7.6,0,13.6,0,hall);
+const hallSign=makeLabel("大雄宝殿",8.4);hallSign.position.set(0,7,6.2);hall.add(hallSign);
+const buddha=new THREE.Mesh(new THREE.PlaneGeometry(8.6,10.8),new THREE.MeshBasicMaterial({map:T.buddha}));buddha.position.set(0,5.6,-4.6);hall.add(buddha);
+const glow=new THREE.PointLight(0xffc873,1.2,22);glow.position.set(0,4.5,1.5);hall.add(glow);
+box(6.4,1,1.8,M.wood,0,2,-2.8,hall);
+[-2.2,0,2.2].forEach(x=>{const c=cyl(.09,.13,.8,M.gold,x,2.9,-2.8,10,hall);const f=sph(.14,new THREE.MeshBasicMaterial({color:0xffb84d}),x,3.4,-2.8,hall)});
+lantern(hall,-8,6.4,5.6,1.1);lantern(hall,8,6.4,5.6,1.1);
+block(0,-25,8);block(-8.5,-25,3.4);block(8.5,-25,3.4);
+/* ---- 香炉 ---- */
 const burner=new THREE.Group();burner.position.set(0,0,6);scene.add(burner);
-cyl(1.5,1.1,1.5,M.bronze,0,1.25,0,20,burner);cyl(1.65,1.65,.3,M.bronze,0,2.1,0,20,burner);
-[-1,1].forEach(x=>[-.7,.7].forEach(z=>cyl(.12,.16,.7,M.bronze,x,.35,z,8,burner)));
-const sticksG=new THREE.Group();sticksG.position.set(0,2.1,0);burner.add(sticksG);
-for(let i=0;i<3;i++){const st=cyl(.045,.045,1.6,M.red,(i-1)*.4,0.8,0,6,sticksG);const tip=sph(.09,new THREE.MeshBasicMaterial({color:0xff9a3c}),(i-1)*.4,1.62,0,sticksG)}
-sticksG.visible=false;block(0,6,2.1);
-const burnerLabel=makeLabel("上 香",5);burnerLabel.position.set(0,4.6,0);burner.add(burnerLabel);
-/* ---- 钟楼（西） ---- */
-const tower=new THREE.Group();tower.position.set(-23,0,2);scene.add(tower);
-[[-1.8,-1.8],[1.8,-1.8],[-1.8,1.8],[1.8,1.8]].forEach(p=>box(.55,6,.55,M.darkWood,p[0],3,p[1],tower));
-box(5.6,.5,5.6,M.darkWood,0,6.1,0,tower);pyramidRoof(5.4,2.4,5.4,0,7.6,0,tower);
-const bellPivot=new THREE.Group();bellPivot.position.set(0,5.9,0);tower.add(bellPivot);
-const bellMesh=new THREE.Group();bellMesh.position.y=-1.9;bellPivot.add(bellMesh);
-cyl(.95,1.25,1.9,new THREE.MeshLambertMaterial({color:0xcaa25e}),0,0,0,20,bellMesh);cyl(1.3,1.3,.28,M.bronze,0,-1,0,20,bellMesh);sph(.3,M.bronze,0,1.1,0,bellMesh);
-const towerLabel=makeLabel("钟 楼",5);towerLabel.position.set(0,9.2,0);tower.add(towerLabel);block(-23,2,2.6);
-/* ---- 净手池（西南） ---- */
+cyl(1.55,1.15,1.5,M.bronze,0,1.3,0,20,burner);cyl(1.7,1.7,.32,M.bronze,0,2.2,0,20,burner);cyl(.5,.6,.5,M.bronze,0,2.5,0,14,burner);
+[-1,1].forEach(x=>[-.7,.7].forEach(z=>cyl(.13,.17,.75,M.bronze,x,.37,z,8,burner)));
+const sticksG=new THREE.Group();sticksG.position.set(0,2.2,0);burner.add(sticksG);
+for(let i=0;i<3;i++){cyl(.045,.045,1.7,M.red,(i-1)*.4,.85,0,6,sticksG);sph(.09,new THREE.MeshBasicMaterial({color:0xff9a3c}),(i-1)*.4,1.75,0,sticksG)}
+sticksG.visible=false;block(0,6,2.2);
+const burnerLabel=makeLabel("上 香",5);burnerLabel.position.set(0,4.9,0);burner.add(burnerLabel);
+const burnerLight=new THREE.PointLight(0xff9a3c,.0,9);burnerLight.position.set(0,3.4,6);scene.add(burnerLight);
+/* ---- 钟楼 / 鼓楼 ---- */
+function tower(x,z,isBell){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+  box(6.4,1,6.4,M.stoneGrey,0,.5,0,g);
+  [[-2,-2],[2,-2],[-2,2],[2,2]].forEach(p=>box(.6,6.4,.6,M.wood,p[0],4.2,p[1],g));
+  box(6.2,.5,6.2,M.wood,0,7.6,0,g);roofUnit(6,2.6,6,0,9,0,g);
+  const lb=makeLabel(isBell?"钟 楼":"鼓 楼",5);lb.position.set(0,10.8,0);g.add(lb);block(x,z,3);return g}
+const bellTowerG=tower(-24,2,true),drumTowerG=tower(24,2,false);
+const bellPivot=new THREE.Group();bellPivot.position.set(0,7.3,0);bellTowerG.add(bellPivot);
+const bellMesh=new THREE.Group();bellMesh.position.y=-2;bellPivot.add(bellMesh);
+cyl(1,1.3,2,M.bronze,0,0,0,20,bellMesh);cyl(1.36,1.36,.3,M.bronze,0,-1.05,0,20,bellMesh);sph(.3,M.gold,0,1.15,0,bellMesh);
+const drum=cyl(1.5,1.5,1.6,M.red,0,4.6,0,20,drumTowerG);drum.rotation.z=Math.PI/2;
+cyl(1.54,1.54,.1,M.white,1.45,4.6,0,20,drumTowerG).rotation.z=Math.PI/2;cyl(1.54,1.54,.1,M.white,-1.45,4.6,0,20,drumTowerG).rotation.z=Math.PI/2;
+box(3.4,.4,1.2,M.wood,0,2.6,0,drumTowerG);
+</script>
+<script>
+/* ---- 净手池 / 签到碑 ---- */
 const basin=new THREE.Group();basin.position.set(-13,0,18);scene.add(basin);
-cyl(1.5,1.2,1,M.stoneGrey,0,.5,0,18,basin);
-const waterDisc=cyl(1.32,1.32,.1,M.water,0,1.02,0,18,basin);
-const basinLabel=makeLabel("净手池",5);basinLabel.position.set(0,3.1,0);basin.add(basinLabel);block(-13,18,1.9);
-/* ---- 签到碑（山门内） ---- */
-const tablet=box(1.6,2.3,.5,M.stoneGrey,4.5,1.15,24);const tabLabel=makeLabel("签到碑",5);tabLabel.position.set(4.5,3.6,24);scene.add(tabLabel);block(4.5,24,1.2);
-/* ---- 木鱼 / 念珠 / 签筒（殿前） ---- */
+cyl(1.55,1.25,1.05,M.stoneGrey,0,.52,0,18,basin);cyl(1.7,1.7,.18,M.stoneGrey,0,1.1,0,18,basin);
+const waterDisc=cyl(1.38,1.38,.08,M.water,0,1.12,0,18,basin);
+const basinLabel=makeLabel("净手池",5);basinLabel.position.set(0,3.3,0);basin.add(basinLabel);block(-13,18,2);
+const tablet=box(1.7,2.4,.55,M.stoneGrey,4.5,1.2,24);box(2.1,.4,1,M.stoneGrey,4.5,.2,24);
+const tabLabel=makeLabel("签到碑",5);tabLabel.position.set(4.5,3.8,24);scene.add(tabLabel);block(4.5,24,1.3);
+/* ---- 木鱼 / 念珠 / 签筒 ---- */
 const fishG=new THREE.Group();fishG.position.set(-5.5,0,-11);scene.add(fishG);
-box(1.8,.8,1.2,M.darkWood,0,.4,0,fishG);
-const fishMesh=sph(1,M.wood,0,1.5,0,fishG);fishMesh.scale.set(1.25,.85,1);
-box(1.6,.16,.2,M.darkWood,0,1.9,0,fishG);
-const fishLabel=makeLabel("木 鱼",4.6);fishLabel.position.set(0,3.4,0);fishG.add(fishLabel);block(-5.5,-11,1.5);
+box(2,.85,1.3,M.wood,0,.42,0,fishG);
+const fishMesh=sph(1,new THREE.MeshStandardMaterial({map:T.wood,roughness:.7}),0,1.55,0,fishG);fishMesh.scale.set(1.25,.85,1);
+const mallet=box(.14,.14,1.1,M.darkWood,.9,2.2,.3,fishG);mallet.rotation.x=.5;
+const fishLabel=makeLabel("木 鱼",4.6);fishLabel.position.set(0,3.6,0);fishG.add(fishLabel);block(-5.5,-11,1.6);
 const beadG=new THREE.Group();beadG.position.set(5.5,0,-11);scene.add(beadG);
-box(2,0.9,1.3,M.darkWood,0,.45,0,beadG);
-const beadStrand=new THREE.Mesh(new THREE.TorusGeometry(.62,.13,10,28),new THREE.MeshLambertMaterial({color:0x6d3b1f}));
-beadStrand.rotation.x=Math.PI/2.4;beadStrand.position.y=1.15;beadG.add(beadStrand);
-const beadLabel=makeLabel("念 珠",4.6);beadLabel.position.set(0,3.2,0);beadG.add(beadLabel);block(5.5,-11,1.5);
+box(2.1,.95,1.35,M.wood,0,.47,0,beadG);
+const beadStrand=new THREE.Mesh(new THREE.TorusGeometry(.64,.14,10,28),new THREE.MeshStandardMaterial({color:0x6d3b1f,roughness:.5}));
+beadStrand.rotation.x=Math.PI/2.4;beadStrand.position.y=1.2;beadStrand.castShadow=true;beadG.add(beadStrand);
+const beadLabel=makeLabel("念 珠",4.6);beadLabel.position.set(0,3.4,0);beadG.add(beadLabel);block(5.5,-11,1.6);
 const tubeG=new THREE.Group();tubeG.position.set(11.5,0,-13);scene.add(tubeG);
-box(1.4,.85,1,M.darkWood,0,.42,0,tubeG);
-const tubeMesh=cyl(.42,.36,1.1,new THREE.MeshLambertMaterial({color:0xb08a4f}),0,1.4,0,14,tubeG);
-for(let i=0;i<5;i++){const s=cyl(.03,.03,1.5,M.white,(i-2)*.13,1.9,(i%2?.1:-.08),5,tubeG);s.rotation.z=(i-2)*.07}
-const tubeLabel=makeLabel("签 筒",4.6);tubeLabel.position.set(0,3.4,0);tubeG.add(tubeLabel);block(11.5,-13,1.3);
-/* ---- 许愿树（东） ---- */
+box(1.5,.9,1.05,M.wood,0,.45,0,tubeG);
+const tubeMesh=cyl(.44,.38,1.15,new THREE.MeshStandardMaterial({color:0xb08a4f,roughness:.6}),0,1.45,0,14,tubeG);
+const tubeSticks=[];
+for(let i=0;i<5;i++){const s=cyl(.03,.03,1.5,M.white,(i-2)*.13,1.95,(i%2?.1:-.08),5,tubeG);s.rotation.z=(i-2)*.07;tubeSticks.push(s)}
+const tubeLabel=makeLabel("签 筒",4.6);tubeLabel.position.set(0,3.6,0);tubeG.add(tubeLabel);block(11.5,-13,1.4);
+const fallenStick=cyl(.035,.035,1.6,M.white,11.5,.1,-9.5,6);fallenStick.rotation.set(Math.PI/2,0,.4);fallenStick.visible=false;
+/* ---- 许愿树（菩提） ---- */
 const treeG=new THREE.Group();treeG.position.set(21,0,9);scene.add(treeG);
-cyl(.5,.8,3.4,M.trunk,0,1.7,0,10,treeG);
-sph(2.6,M.leaf,0,5,0,treeG);sph(1.9,M.leaf,1.7,4.1,.6,treeG);sph(1.7,M.leaf,-1.8,4.3,-.4,treeG);
-const treeLabel=makeLabel("许愿树",5);treeLabel.position.set(0,8.3,0);treeG.add(treeLabel);block(21,9,1.6);
+cyl(.55,.9,3.6,M.trunk,0,1.8,0,10,treeG);cyl(.3,.45,2.2,M.trunk,1,4.3,.3,8,treeG).rotation.z=-.5;cyl(.28,.4,2,M.trunk,-1.1,4.2,-.2,8,treeG).rotation.z=.55;
+sph(2.9,M.leaf2,0,5.6,0,treeG);sph(2.1,M.leaf,2,4.6,.7,treeG);sph(1.9,M.leaf2,-2,4.8,-.5,treeG);sph(1.5,M.leaf,.4,6.8,-.8,treeG);
+const treeLabel=makeLabel("许愿树",5);treeLabel.position.set(0,9.2,0);treeG.add(treeLabel);block(21,9,1.8);
 const tagGroup=new THREE.Group();treeG.add(tagGroup);
 function rebuildTags(){while(tagGroup.children.length)tagGroup.remove(tagGroup.children[0]);
-  const n=Math.min(24,S.wishes.length);for(let i=0;i<n;i++){const a=i/24*Math.PI*2,r=1.9+((i*7)%10)/10;
-    const t=box(.5,.8,.05,M.red,Math.cos(a)*r,3.1+((i*13)%8)/10,Math.sin(a)*r,tagGroup);t.rotation.y=-a+Math.PI/2}}
+  const n=Math.min(24,S.wishes.length);for(let i=0;i<n;i++){const a=i/24*Math.PI*2,r=2+((i*7)%10)/9;
+    const t=box(.5,.8,.05,M.red,Math.cos(a)*r,3.3+((i*13)%8)/9,Math.sin(a)*r,tagGroup);t.rotation.y=-a+Math.PI/2}}
 rebuildTags();
-/* ---- 放生池（东北） ---- */
+/* ---- 放生池：锦鲤 + 莲花 ---- */
 const pond=new THREE.Group();pond.position.set(21,0,-13);scene.add(pond);
-const pondWater=new THREE.Mesh(new THREE.CircleGeometry(5.6,26),M.water);pondWater.rotation.x=-Math.PI/2;pondWater.position.y=.12;pond.add(pondWater);
-for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const st=sph(.5,M.stoneGrey,Math.cos(a)*5.9,.18,Math.sin(a)*5.9,pond);st.scale.y=.55}
-sph(.8,M.leaf,-3.5,.3,3.4,pond);sph(.6,M.leaf,4,.3,-3,pond);
-const pondLabel=makeLabel("放生池",5);pondLabel.position.set(0,3.4,0);pond.add(pondLabel);block(21,-13,4.6);
+const pondWater=new THREE.Mesh(new THREE.CircleGeometry(5.8,26),M.water);pondWater.rotation.x=-Math.PI/2;pondWater.position.y=.14;pondWater.receiveShadow=true;pond.add(pondWater);
+for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const st=sph(.52,M.stoneGrey,Math.cos(a)*6.1,.16,Math.sin(a)*6.1,pond);st.scale.y=.55}
+[[-3.4,3.2],[3.8,-2.8],[-1,4.4]].forEach(p=>{const l=new THREE.Mesh(new THREE.CircleGeometry(.75,12),M.leaf);l.rotation.x=-Math.PI/2;l.position.set(p[0],.2,p[1]);pond.add(l);
+  const bud=new THREE.Mesh(new THREE.ConeGeometry(.3,.6,8),new THREE.MeshStandardMaterial({color:0xe88bb0,roughness:.6}));bud.position.set(p[0],.5,p[1]);pond.add(bud)});
+const kois=[];
+for(let i=0;i<3;i++){const k=new THREE.Group();const b=new THREE.Mesh(new THREE.ConeGeometry(.22,1,8),new THREE.MeshStandardMaterial({color:i?0xf2f2f2:0xe87c2e,roughness:.5}));
+  b.rotation.x=Math.PI/2;k.add(b);k.position.y=.05;pond.add(k);kois.push({g:k,a:i*2.1,r:2.6+i*.8,sp:.25+i*.07})}
+const pondLabel=makeLabel("放生池",5);pondLabel.position.set(0,3.6,0);pond.add(pondLabel);block(21,-13,4.8);
 const pondLanterns=[];
-function spawnLantern(){const g=new THREE.Group();
-  const base=box(.7,.16,.7,new THREE.MeshLambertMaterial({color:0xd9e6ee}),0,.08,0,g);
-  const body=box(.44,.5,.44,new THREE.MeshLambertMaterial({color:0xffdf8a,emissive:0xcc7a00}),0,.42,0,g);
-  g.position.set(-4.4,.15,(Math.random()*4-2));pond.add(g);pondLanterns.push({g,t:0});return g}
-/* ---- 禅房与蒲团（西北） ---- */
-const zen=new THREE.Group();zen.position.set(-23,0,-22);scene.add(zen);
-box(11,3.6,6,M.wall,0,1.8,0,zen);pyramidRoof(9.6,3,6.4,0,5.2,0,zen);
-const zenLabel=makeLabel("禅 房",5);zenLabel.position.set(0,7.4,0);zen.add(zenLabel);block(-23,-22,5);
+function spawnLantern(text){const g=new THREE.Group();
+  box(.72,.16,.72,new THREE.MeshStandardMaterial({color:0xd9e6ee,roughness:.6}),0,.08,0,g);
+  box(.46,.52,.46,new THREE.MeshStandardMaterial({color:0xffdf8a,emissive:0xcc7a00,roughness:.5}),0,.44,0,g);
+  if(text){const lb=makeLabel(text.slice(0,8),3.4);lb.position.y=1.6;g.add(lb)}
+  g.position.set(-4.4,.16,(Math.random()*4-2));pond.add(g);pondLanterns.push({g,t:0});return g}
+/* ---- 禅房 + 蒲团 + 回廊 ---- */
+const zen=new THREE.Group();zen.position.set(-24,0,-23);scene.add(zen);
+box(12,3.8,6.5,M.wall,0,1.9,0,zen);roofUnit(10.4,3.2,7,0,5.4,0,zen);
+doorUnit(zen,0,1.7,3.3,2,3.4);lattice(zen,-3.8,2.2,3.3,2.2,1.8);lattice(zen,3.8,2.2,3.3,2.2,1.8);
+const zenLabel=makeLabel("禅 房",5);zenLabel.position.set(0,7.8,0);zen.add(zenLabel);block(-24,-23,5.4);
 const cushions=[];
-[[-19,-14],[-23,-13],[-27,-14]].forEach(p=>{const c=cyl(1.05,1.15,.42,new THREE.MeshLambertMaterial({color:0xb3541e}),p[0],.21,p[1],18);cushions.push(c);block(p[0],p[1],.9)});
-/* ---- 装饰：松树、灯笼柱 ---- */
-pineTree(-32,22,1.2);pineTree(32,24,1.1);pineTree(-33,-6,1.3);pineTree(33,-26,1.2);pineTree(-14,-29,1);pineTree(15,29,.9);pineTree(30,16,1);
-[[-8,16],[8,16],[-8,-6],[8,-6]].forEach(p=>{cyl(.09,.11,3,M.darkWood,p[0],1.5,p[1],8);const l=sph(.42,new THREE.MeshLambertMaterial({color:0xffdf8a,emissive:0x995500}),p[0],3.2,p[1]);block(p[0],p[1],.5)});
-/* ---- 小和尚 ---- */
-const monk=new THREE.Group();scene.add(monk);
-const robe=new THREE.Mesh(new THREE.ConeGeometry(.78,1.7,14),new THREE.MeshLambertMaterial({color:0xd97c26}));robe.position.y=.85;monk.add(robe);
-const sash=box(.16,1.1,.86,new THREE.MeshLambertMaterial({color:0x8a4b12}),.3,1,0,monk);sash.rotation.z=.5;
-const headG=new THREE.Group();headG.position.y=1.95;monk.add(headG);
-sph(.42,new THREE.MeshLambertMaterial({color:0xf2c79b}),0,0,0,headG);
-const hat=new THREE.Mesh(new THREE.ConeGeometry(.62,.3,14),new THREE.MeshLambertMaterial({color:0xd9b96a}));hat.position.y=.3;headG.add(hat);
-sph(.055,new THREE.MeshBasicMaterial({color:0x333333}),.16,.02,.4,headG);sph(.055,new THREE.MeshBasicMaterial({color:0x333333}),-.16,.02,.4,headG);
-monk.position.set(0,0,26);
-let monkSit=false;
-/* ---- 香烟粒子 ---- */
-const SMOKE_N=90,smokePos=new Float32Array(SMOKE_N*3),smokeDat=[];
-for(let i=0;i<SMOKE_N;i++){smokeDat.push({a:Math.random()*Math.PI*2,r:Math.random()*.3,h:Math.random()*5,s:.5+Math.random()*.8});smokePos[i*3+1]=-10}
+[[-19.5,-14.5],[-23.5,-13.5],[-27.5,-14.5]].forEach(p=>{const c=cyl(1.05,1.15,.44,new THREE.MeshStandardMaterial({color:0xb3541e,roughness:.8}),p[0],.22,p[1],18);cushions.push(c);block(p[0],p[1],.95)});
+function corridor(x){const g=new THREE.Group();g.position.set(x,0,4);scene.add(g);
+  for(let i=0;i<6;i++)box(.42,3.4,.42,M.red,-1.4,1.7,-22+i*9.4,g),box(.42,3.4,.42,M.red,1.4,1.7,-22+i*9.4,g);
+  box(3.6,.3,50,M.wood,0,3.6,1.5,g);roofUnit(3.4,1.1,30,0,4.3,1.5,g)}
+corridor(-16.5);corridor(16.5);
+/* ---- 树木 / 灯笼柱 / 草丛 ---- */
+pineTree(-33,23,1.25);pineTree(33,25,1.15);pineTree(-34,-7,1.35);pineTree(34,-27,1.25);pineTree(-14,-30,1.05);pineTree(15,30,.95);pineTree(31,17,1.05);pineTree(-31,-26,1.1);
+[[-8.5,17],[8.5,17],[-8.5,-5],[8.5,-5]].forEach(p=>{cyl(.09,.11,3.1,M.darkWood,p[0],1.55,p[1],8);lantern(scene,p[0],3.4,p[1],1);block(p[0],p[1],.5)});
+for(let i=0;i<26;i++){const gx=(Math.random()*64-32),gz=(Math.random()*56-28);
+  if(Math.abs(gx)<17&&gz>-20&&gz<24)continue;const tuft=new THREE.Mesh(new THREE.ConeGeometry(.3,.7,5),M.leaf2);tuft.position.set(gx,.3,gz);scene.add(tuft)}
+/* ---- 云 ---- */
+const clouds=[];
+for(let i=0;i<5;i++){const g=new THREE.Group();const cm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85});
+  [[0,0,0,3.4],[2.6,.2,.5,2.4],[-2.6,.1,-.4,2.2],[1,-.2,-1,1.8]].forEach(p=>{const s=new THREE.Mesh(new THREE.SphereGeometry(p[3],10,8),cm);s.position.set(p[0],p[1],p[2]);s.scale.y=.42;g.add(s)});
+  g.position.set(-70+i*32,34+Math.random()*6,-30+Math.random()*45);scene.add(g);clouds.push({g,sp:.4+Math.random()*.5})}
+/* ---- 落叶粒子 ---- */
+const LEAF_N=110,leafPos=new Float32Array(LEAF_N*3),leafDat=[];
+for(let i=0;i<LEAF_N;i++){leafDat.push({x:Math.random()*70-35,y:Math.random()*16,z:Math.random()*60-30,ph:Math.random()*7,sp:.5+Math.random()*.9});leafPos[i*3+1]=-20}
+const leafGeo=new THREE.BufferGeometry();leafGeo.setAttribute("position",new THREE.BufferAttribute(leafPos,3));
+const leaves=new THREE.Points(leafGeo,new THREE.PointsMaterial({color:0xc9a13b,size:.34,transparent:true,opacity:.85}));scene.add(leaves);
+/* ---- 小和尚 v2 ---- */
+function buildMonk(robeColor,hatColor){const g=new THREE.Group();
+  const robeM=new THREE.MeshStandardMaterial({color:robeColor,roughness:.85});
+  const hips=new THREE.Group();hips.position.y=.98;g.add(hips);
+  const skirt=new THREE.Mesh(new THREE.ConeGeometry(.72,1.05,14),robeM);skirt.position.y=-.48;skirt.castShadow=true;hips.add(skirt);
+  const torso=new THREE.Group();hips.add(torso);
+  const chest=cyl(.34,.46,.85,robeM,0,.42,0,12,torso);
+  const belt=box(.78,.13,.78,new THREE.MeshStandardMaterial({color:0x6d4c2f}),0,.05,0,torso);
+  function arm(side){const a=new THREE.Group();a.position.set(.44*side,.78,0);torso.add(a);
+    const sl=cyl(.13,.17,.62,robeM,0,-.28,0,8,a);const hand=sph(.11,new THREE.MeshStandardMaterial({color:0xf2c79b}),0,-.62,0,a);return a}
+  const armL=arm(-1),armR=arm(1);
+  const headG=new THREE.Group();headG.position.y=1.06;torso.add(headG);
+  sph(.4,new THREE.MeshStandardMaterial({color:0xf2c79b,roughness:.6}),0,0,0,headG);
+  sph(.09,new THREE.MeshStandardMaterial({color:0xf2c79b}),.4,0,0,headG);sph(.09,new THREE.MeshStandardMaterial({color:0xf2c79b}),-.4,0,0,headG);
+  sph(.05,new THREE.MeshBasicMaterial({color:0x333333}),.15,.03,.38,headG);sph(.05,new THREE.MeshBasicMaterial({color:0x333333}),-.15,.03,.38,headG);
+  const hat=new THREE.Mesh(new THREE.ConeGeometry(.6,.3,14),new THREE.MeshStandardMaterial({color:hatColor,roughness:.9}));hat.position.y=.3;hat.castShadow=true;headG.add(hat);
+  function leg(side){const l=new THREE.Group();l.position.set(.2*side,-.9,0);hips.add(l);
+    cyl(.11,.13,.5,new THREE.MeshStandardMaterial({color:0x5d4632}),0,-.22,0,8,l);box(.2,.1,.34,new THREE.MeshStandardMaterial({color:0x3a2c17}),0,-.48,.05,l);return l}
+  const legL=leg(-1),legR=leg(1);
+  g.userData={hips,torso,armL,armR,legL,legR,headG};return g}
+const monk=buildMonk(0xd97c26,0xd9b96a);monk.position.set(0,0,26);scene.add(monk);
+let monkSit=false,bowK=0;
+/* ---- NPC 僧人 ---- */
+const NPC_LINES=["阿弥陀佛 🙏","施主，慢走","心静，自然凉","今日宜上香","一步一脚印","莫向外求"];
+function makeBubble(){const cv=document.createElement("canvas");cv.width=256;cv.height=80;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false}));
+  sp.scale.set(5.4,1.7,1);sp.visible=false;sp.userData.cv=cv;return sp}
+const npcs=[];
+[[-8,14,.62],[-13,-2,.4],[10,20,.55]].forEach((w,i)=>{const n=buildMonk(i?0x8a7a68:0xa89880,0xbfae8a);
+  n.position.set(w[0],0,w[1]);scene.add(n);const bub=makeBubble();bub.position.y=3.4;n.add(bub);
+  npcs.push({g:n,bub,wp:[[w[0],w[1]],[w[0]+(i?7:-6),w[1]+5],[w[0]+3,w[1]-7],[w[0]-4,w[1]+2]],wi:0,sp:.55+ i*.12,ph:Math.random()*7,sayT:6+i*7})});
+/* ---- 菩提子收集 ---- */
+const BEAD_SPOTS=[[2,22],[-6,20],[9,13],[-10,8],[4,-2],[-9,-7],[13,-4],[-15,13],[15,14],[-18,-6],[18,-19],[-3,29]];
+const beadItems=[];
+BEAD_SPOTS.forEach((p,i)=>{const b=sph(.26,new THREE.MeshStandardMaterial({color:0x8a5a2a,roughness:.35,emissive:0x442200}),p[0],.8,p[1]);
+  const halo=sph(.42,new THREE.MeshBasicMaterial({color:0xffd76b,transparent:true,opacity:.28}),p[0],.8,p[1]);halo.castShadow=false;
+  const got=S.beadsGot.includes(i);b.visible=!got;halo.visible=!got;beadItems.push({b,halo,i,x:p[0],z:p[1]})});
+/* ---- 香烟 ---- */
+const SMOKE_N=110,smokePos=new Float32Array(SMOKE_N*3),smokeDat=[];
+for(let i=0;i<SMOKE_N;i++){smokeDat.push({a:Math.random()*Math.PI*2,r:Math.random()*.32,h:Math.random()*6,s:.5+Math.random()*.8});smokePos[i*3+1]=-10}
 const smokeGeo=new THREE.BufferGeometry();smokeGeo.setAttribute("position",new THREE.BufferAttribute(smokePos,3));
-const smokeCv=document.createElement("canvas");smokeCv.width=smokeCv.height=64;const sg=smokeCv.getContext("2d");
-const grad=sg.createRadialGradient(32,32,2,32,32,30);grad.addColorStop(0,"rgba(235,232,225,.85)");grad.addColorStop(1,"rgba(235,232,225,0)");sg.fillStyle=grad;sg.fillRect(0,0,64,64);
-const smoke=new THREE.Points(smokeGeo,new THREE.PointsMaterial({size:1.6,map:new THREE.CanvasTexture(smokeCv),transparent:true,opacity:.5,depthWrite:false}));
-smoke.position.set(0,2.2,6);scene.add(smoke);let smokeOn=false;
-/* ---- 仪式站点与光圈 ---- */
-const ringMat=new THREE.MeshBasicMaterial({color:0xffc93c,transparent:true,opacity:.85,side:THREE.DoubleSide});
-function makeRing(x,z){const r=new THREE.Mesh(new THREE.RingGeometry(1.6,2,36),ringMat.clone());r.rotation.x=-Math.PI/2;r.position.set(x,.07,z);scene.add(r);return r}
+const smokeCv=document.createElement("canvas");smokeCv.width=smokeCv.height=64;const sg2=smokeCv.getContext("2d");
+const grad=sg2.createRadialGradient(32,32,2,32,32,30);grad.addColorStop(0,"rgba(235,232,225,.9)");grad.addColorStop(1,"rgba(235,232,225,0)");sg2.fillStyle=grad;sg2.fillRect(0,0,64,64);
+const smoke=new THREE.Points(smokeGeo,new THREE.PointsMaterial({size:2,map:new THREE.CanvasTexture(smokeCv),transparent:true,opacity:.55,depthWrite:false}));
+smoke.position.set(0,2.4,6);scene.add(smoke);let smokeOn=false;
+/* ---- 站点 / 光圈 / 光柱 / 指引箭头 ---- */
+function makeRing(x,z){const r=new THREE.Mesh(new THREE.RingGeometry(1.6,2,36),new THREE.MeshBasicMaterial({color:0xffc93c,transparent:true,opacity:.85,side:THREE.DoubleSide}));
+  r.rotation.x=-Math.PI/2;r.position.set(x,.07,z);scene.add(r);return r}
 const STATIONS=[
- {id:"checkin",name:"签到碑",x:4.5,z:21.6,act:"签到"},
- {id:"wash",name:"净手池",x:-13,z:15.2,act:"净手"},
- {id:"bell",name:"钟楼",x:-23,z:5.6,act:"敲钟"},
- {id:"incense",name:"香炉",x:0,z:9.4,act:"上香"},
- {id:"bow",name:"大雄宝殿",x:0,z:-12.2,act:"拜佛"},
- {id:"fish",name:"木鱼",x:-5.5,z:-8.6,act:"敲木鱼"},
- {id:"beads",name:"念珠台",x:5.5,z:-8.6,act:"数念珠"},
- {id:"fortune",name:"签筒",x:11.5,z:-10.8,act:"抽签"},
- {id:"wish",name:"许愿树",x:21,z:12.6,act:"许愿"},
- {id:"lantern",name:"放生池",x:16.6,z:-9.6,act:"放河灯"},
- {id:"meditate",name:"蒲团",x:-23,z:-10.6,act:"打坐"}];
+ {id:"checkin",name:"签到碑",x:4.5,z:21.4,act:"签到"},
+ {id:"wash",name:"净手池",x:-13,z:15,act:"净手"},
+ {id:"bell",name:"钟楼",x:-24,z:5.8,act:"敲钟"},
+ {id:"incense",name:"香炉",x:0,z:9.6,act:"上香"},
+ {id:"bow",name:"大雄宝殿",x:0,z:-11.6,act:"拜佛"},
+ {id:"fish",name:"木鱼",x:-5.5,z:-8.4,act:"敲木鱼"},
+ {id:"beads",name:"念珠台",x:5.5,z:-8.4,act:"数念珠"},
+ {id:"fortune",name:"签筒",x:11.5,z:-10.6,act:"抽签"},
+ {id:"wish",name:"许愿树",x:21,z:12.8,act:"许愿"},
+ {id:"lantern",name:"放生池",x:16.4,z:-9.4,act:"放河灯"},
+ {id:"meditate",name:"蒲团",x:-23.5,z:-10.8,act:"打坐"}];
 STATIONS.forEach(s=>{s.ring=makeRing(s.x,s.z);s.done=()=>!!S.journey[s.id]});
+const pillar=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.5,16,14,1,true),new THREE.MeshBasicMaterial({color:0xffc93c,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}));
+pillar.position.y=8;scene.add(pillar);
+const guideArrow=new THREE.Group();const arrowCone=new THREE.Mesh(new THREE.ConeGeometry(.34,.95,4),new THREE.MeshBasicMaterial({color:0xffc93c}));
+arrowCone.rotation.x=Math.PI/2;guideArrow.add(arrowCone);guideArrow.position.set(0,3.35,0);monk.add(guideArrow);
 function refreshRings(){STATIONS.forEach(s=>{s.ring.visible=!s.done()})}
 refreshRings();
 </script>
 <script>
-/* ============ 互动 ============ */
-let busy=false,nearStation=null,fishCount=0,medTimer=null;
+/* ================= 互动 v2 ================= */
+let busy=false,nearStation=null,fishCount=0,medTimer=null,shake=0,bowAnim=0;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function setPrompt(){const p=$("#prompt"),b=$("#actBtn");
-  if(busy||!nearStation){p.style.display="none";b.style.display="none";return}
-  const s=nearStation;let extra="";
-  if(s.id==="fish"&&!s.done())extra=`（已敲 ${fishCount}/10）`;
-  p.textContent=`${s.name} · 按 E ${s.act}${extra}`;p.style.display="block";
-  b.textContent=s.act;b.style.display="block"}
+const anims=[];
+function setPrompt(txt){const p=$("#prompt"),b=$("#actBtn");
+  if(txt){p.textContent=txt;p.style.display="block"}else p.style.display="none";
+  if(nearStation&&!busy){b.textContent=nearStation.act;b.style.display="block"}else b.style.display="none"}
 async function doCheckin(){const t=todayStr();if(S.checkin[t]){toast("今日已签到，明日再来 🙏");return}
   S.checkin[t]=true;const y=new Date();y.setDate(y.getDate()-1);
   S.streak=S.lastCheckin===todayStr(y)?S.streak+1:1;S.lastCheckin=t;
   const bonus=10+Math.min(20,(S.streak-1)*2);ding();addMerit(bonus);journeyDone("checkin");renderTop();toast(`签到成功，连签 ${S.streak} 天`)}
 async function doWash(){busy=true;setPrompt();
-  for(let i=0;i<3;i++){waterSnd();const r=new THREE.Mesh(new THREE.RingGeometry(.3,.42,24),new THREE.MeshBasicMaterial({color:0xbfe3ff,transparent:true,side:THREE.DoubleSide}));
-    r.rotation.x=-Math.PI/2;r.position.set(-13,1.1,18);scene.add(r);anims.push({t:0,dur:.7,fn:k=>{r.scale.setScalar(1+k*2.4);r.material.opacity=.9*(1-k)},end:()=>scene.remove(r)});await wait(420)}
+  for(let i=0;i<3;i++){waterSnd();const r=new THREE.Mesh(new THREE.RingGeometry(.3,.44,24),new THREE.MeshBasicMaterial({color:0xbfe3ff,transparent:true,side:THREE.DoubleSide}));
+    r.rotation.x=-Math.PI/2;r.position.set(-13,1.22,18);scene.add(r);anims.push({t:0,dur:.7,fn:k=>{r.scale.setScalar(1+k*2.6);r.material.opacity=.9*(1-k)},end:()=>scene.remove(r)});await wait(420)}
   addMerit(2);journeyDone("wash");busy=false;toast("净手礼成，功德 +2")}
 let bellSwing=0;
 async function doBell(){busy=true;setPrompt();
-  for(let i=0;i<3;i++){bellSnd();bellSwing=1;await wait(950)}
+  for(let i=0;i<3;i++){bellSnd();bellSwing=1;shake=.5;
+    const r=new THREE.Mesh(new THREE.RingGeometry(.9,1.05,40),new THREE.MeshBasicMaterial({color:0xffe9a0,transparent:true,side:THREE.DoubleSide}));
+    r.rotation.x=-Math.PI/2;r.position.set(-24,.09,2);scene.add(r);
+    anims.push({t:0,dur:1.4,fn:k=>{r.scale.setScalar(1+k*13);r.material.opacity=.5*(1-k)},end:()=>scene.remove(r)});await wait(980)}
   addMerit(9);journeyDone("bell");busy=false;toast("钟声三响，功德 +9")}
-async function doIncense(){busy=true;setPrompt();sticksG.visible=true;smokeOn=true;ding();toast("三炷清香已点燃，香烟袅袅……");
-  await wait(6000);addMerit(5);journeyDone("incense");busy=false;setTimeout(()=>{if(!S.journey.incense||true)smokeOn=false},20000);toast("上香礼成，功德 +5")}
-let bowAnim=0;
-async function doBow(){busy=true;setPrompt();
-  for(let i=0;i<3;i++){ding();bowAnim=1;await wait(1050)}
-  addMerit(6);journeyDone("bow");busy=false;toast("三拜礼成，功德 +6")}
-function doFish(){knockSnd();fishMesh.scale.set(1.32,.72,1.06);setTimeout(()=>fishMesh.scale.set(1.25,.85,1),110);
+async function doIncense(){busy=true;setPrompt();sticksG.visible=true;smokeOn=true;burnerLight.intensity=1.4;ding();toast("三炷清香已点燃，香烟袅袅……");
+  await wait(6000);addMerit(5);journeyDone("incense");busy=false;toast("上香礼成，功德 +5")}
+function doFish(){knockSnd();mallet.rotation.x=-.5;setTimeout(()=>mallet.rotation.x=.5,120);
+  fishMesh.scale.set(1.32,.72,1.06);setTimeout(()=>fishMesh.scale.set(1.25,.85,1),110);
   S.knocks++;if(S.knockMeritDate!==todayStr()){S.knockMeritDate=todayStr();S.knockMeritToday=0}
   if(S.knockMeritToday<50){S.knockMeritToday++;addMerit(1)}else save();
-  if(!STATIONS.find(s=>s.id==="fish").done()){fishCount++;if(fishCount>=10){journeyDone("fish");toast("木鱼十敲，心已静下来")}else setPrompt()}}
-async function doBeads(){busy=true;setPrompt();const p=$("#prompt");p.style.display="block";
-  for(let i=1;i<=108;i++){beadStrand.rotation.z=i/108*Math.PI*2;if(i%12===0)knockSnd();
-    p.textContent=`数念珠…… ${i} / 108`;await wait(42)}
+  const st=STATIONS.find(s=>s.id==="fish");if(!st.done()){fishCount++;if(fishCount>=10){journeyDone("fish");toast("木鱼十敲，心已静下来")}}}
+async function doBeads(){busy=true;
+  for(let i=1;i<=108;i++){beadStrand.rotation.z=i/108*Math.PI*2;if(i%12===0)knockSnd();setPrompt(`数念珠…… ${i} / 108`);await wait(40)}
   S.beadRounds++;addMerit(10);journeyDone("beads");busy=false;toast("一串念珠数满，功德 +10")}
 async function doFortune(){busy=true;setPrompt();
-  anims.push({t:0,dur:1,fn:k=>{tubeMesh.rotation.z=Math.sin(k*26)*.16*(1-k)},end:()=>tubeMesh.rotation.z=0});knockSnd();await wait(1050);
+  anims.push({t:0,dur:1,fn:k=>{tubeMesh.rotation.z=Math.sin(k*26)*.16*(1-k)},end:()=>tubeMesh.rotation.z=0});knockSnd();await wait(1000);
+  fallenStick.visible=true;fallenStick.position.y=.1;anims.push({t:0,dur:.5,fn:k=>{fallenStick.position.y=.1+Math.sin(k*Math.PI)*.5},end:()=>setTimeout(()=>fallenStick.visible=false,4000)});
   const f=FORTUNES[Math.floor(Math.random()*FORTUNES.length)];S.fortunes++;addMerit(3);journeyDone("fortune");busy=false;
   modal("🎋 "+f[0],"签诗："+f[1]+"\n\n解签："+f[2])}
 async function doWish(){const v=await modalInput("🏮 许愿树","写下心愿，挂上许愿树。愿望说出口，就完成了一半。");
   if(!v){toast("愿望还没写下来");return}
   S.wishes.push({t:v,d:todayStr()});rebuildTags();addMerit(3);journeyDone("wish");ding();toast("愿望已挂上许愿树")}
-function doLantern(){spawnLantern();S.lanterns++;waterSnd();addMerit(5);journeyDone("lantern");toast("河灯顺水而去，功德 +5")}
-async function doMeditate(){if(medTimer){return}
-  busy=true;setPrompt();monkSit=true;bellSnd(false);toast("打坐开始，跟着呼吸，什么都不想……");
-  let left=30;const p=$("#prompt");p.style.display="block";
-  medTimer=setInterval(()=>{left--;p.textContent=`🧘 打坐中…… ${left} 秒（走动可结束）`;
-    if(left<=0){clearInterval(medTimer);medTimer=null;monkSit=false;bellSnd();S.medMinutes+=1;addMerit(10);journeyDone("meditate");busy=false;toast("打坐圆满，功德 +10")}},1000)}
-function endMeditateEarly(){if(!medTimer)return;clearInterval(medTimer);medTimer=null;monkSit=false;busy=false;toast("已起身，打坐未满时辰，不计功德")}
+async function doLantern(){const v=await modalInput("🪷 放河灯","把心事写在河灯上，放它顺水漂走。（可留空）","写给河灯的一句话……");
+  spawnLantern(v||"");S.lanterns++;waterSnd();addMerit(5);journeyDone("lantern");toast("河灯顺水而去，功德 +5")}
+async function doBow(){busy=true;setPrompt();
+  for(let i=0;i<3;i++){ding();bowAnim=1;await wait(1080)}
+  addMerit(6);journeyDone("bow");busy=false;toast("三拜礼成，功德 +6")}
+async function doMeditate(){if(medTimer)return;
+  busy=true;monkSit=true;bellSnd(false);$("#vignette").style.opacity=1;toast("打坐开始，跟着呼吸，什么都不想……");
+  let left=30;medTimer=setInterval(()=>{left--;setPrompt(`🧘 打坐中…… ${left} 秒（走动可结束）`);
+    if(left<=0){clearInterval(medTimer);medTimer=null;monkSit=false;$("#vignette").style.opacity=0;bellSnd();S.medMinutes+=1;addMerit(10);journeyDone("meditate");busy=false;toast("打坐圆满，功德 +10")}},1000)}
+function endMeditateEarly(){if(!medTimer)return;clearInterval(medTimer);medTimer=null;monkSit=false;$("#vignette").style.opacity=0;busy=false;toast("已起身，打坐未满时辰，不计功德")}
 const ACTIONS={checkin:doCheckin,wash:doWash,bell:doBell,incense:doIncense,bow:doBow,fish:doFish,beads:doBeads,fortune:doFortune,wish:doWish,lantern:doLantern,meditate:doMeditate};
 $("#actBtn").onclick=()=>{if(nearStation&&!busy)ACTIONS[nearStation.id]()};
-/* ============ 移动与主循环 ============ */
+/* ================= 移动与主循环 ================= */
 const keys={};let joyVec={x:0,y:0};
 addEventListener("keydown",e=>{keys[e.code]=true;
   if(e.code==="KeyE"&&nearStation&&!busy)ACTIONS[nearStation.id]();
@@ -347,59 +437,89 @@ joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joy.setPointerCapture(j
 joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyPos(e)});
 function joyEnd(e){if(e.pointerId===joyId){joyId=null;joyVec={x:0,y:0};knob.style.transform="translate(-50%,-50%)"}}
 joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
-if("ontouchstart" in window){joy.style.display="block"}
-const anims=[];const clock=new THREE.Clock();let walkPhase=0;
+if("ontouchstart" in window)joy.style.display="block";
 function collide(nx,nz){for(const o of obstacles){const dx=nx-o.x,dz=nz-o.z;if(dx*dx+dz*dz<o.r*o.r)return true}
-  return nx<-36||nx>36||nz<-31.5||nz>31.8||nz>29.5&&!(nx>-2.6&&nx<2.6)}
+  return nx<-37||nx>37||nz<-32||nz>31.6}
+function drawBubble(npc,text){const cv=npc.bub.userData.cv,g=cv.getContext("2d");g.clearRect(0,0,256,80);
+  g.fillStyle="rgba(255,252,240,.95)";g.beginPath();g.roundRect(8,8,240,56,14);g.fill();
+  g.fillStyle="#5a4632";g.font="bold 25px 'PingFang SC','Microsoft YaHei',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(text,128,37);
+  npc.bub.material.map.needsUpdate=true;npc.bub.visible=true}
+const clock=new THREE.Clock();let walkPhase=0,promptCache="";
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
-  /* 动画队列 */
   for(let i=anims.length-1;i>=0;i--){const a=anims[i];a.t+=dt;const k=Math.min(1,a.t/a.dur);a.fn(k);if(k>=1){anims.splice(i,1);a.end&&a.end()}}
-  /* 钟摆 */
   if(bellSwing>0){bellPivot.rotation.x=Math.sin(t*7)*.5*bellSwing;bellSwing=Math.max(0,bellSwing-dt*.45)}else bellPivot.rotation.x*=.9;
-  /* 拜佛 */
-  if(bowAnim>0){const k=1-bowAnim;monk.rotation.x=Math.sin(Math.min(1,k)*Math.PI)*.55;bowAnim=Math.max(0,bowAnim-dt*.95);if(bowAnim===0)monk.rotation.x=0}
-  /* 香烟 */
-  smoke.visible=smokeOn||sticksG.visible&&S.journey.incense;
-  if(smoke.visible){for(let i=0;i<SMOKE_N;i++){const d=smokeDat[i];d.h+=dt*d.s;if(d.h>5.5)d.h=0;
-    smokePos[i*3]=Math.cos(d.a)*d.r+Math.sin(d.h*1.4)*0.22;smokePos[i*3+1]=d.h;smokePos[i*3+2]=Math.sin(d.a)*d.r}
-    smokeGeo.attributes.position.needsUpdate=true}
-  /* 河灯漂流 */
-  for(let i=pondLanterns.length-1;i>=0;i--){const L=pondLanterns[i];L.t+=dt;L.g.position.x=-4.4+L.t*.42;L.g.position.y=.15+Math.sin(L.t*2+i)*0.05;L.g.rotation.y=L.t*.1;
-    if(L.t>22){pond.remove(L.g);pondLanterns.splice(i,1)}}
-  /* 光圈脉动 */
-  STATIONS.forEach((s,i)=>{if(s.ring.visible){const sc=1+Math.sin(t*2.6+i)*0.07;s.ring.scale.setScalar(sc);s.ring.material.opacity=.65+Math.sin(t*2.6+i)*.25}});
+  /* 小和尚动作 */
+  const U=monk.userData;
+  if(bowAnim>0){const k=1-bowAnim;U.torso.rotation.x=Math.sin(Math.min(1,k)*Math.PI)*.85;bowAnim=Math.max(0,bowAnim-dt*.92);if(bowAnim===0)U.torso.rotation.x=0}
+  U.hips.position.y=monkSit?.55:(.98+Math.sin(t*1.7)*.015);
+  U.legL.rotation.x=monkSit?-1.3:U.legL.rotation.x;U.legR.rotation.x=monkSit?-1.3:U.legR.rotation.x;
   /* 移动 */
   let mx=0,mz=0;
-  if(!busy){if(keys.KeyW||keys.ArrowUp)mz-=1;if(keys.KeyS||keys.ArrowDown)mz+=1;if(keys.KeyA||keys.ArrowLeft)mx-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;
-    mx+=joyVec.x;mz+=joyVec.y}
-  const len=Math.hypot(mx,mz);
-  if(len>.12){if(medTimer)endMeditateEarly();
-    mx/=Math.max(1,len);mz/=Math.max(1,len);const sp=9*dt;
+  if(!busy||medTimer){if(keys.KeyW||keys.ArrowUp)mz-=1;if(keys.KeyS||keys.ArrowDown)mz+=1;if(keys.KeyA||keys.ArrowLeft)mx-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;mx+=joyVec.x;mz+=joyVec.y}
+  const len=Math.hypot(mx,mz),moving=len>.12;
+  if(moving){if(medTimer)endMeditateEarly();
+    mx/=Math.max(1,len);mz/=Math.max(1,len);const sp=9.5*dt;
     const nx=monk.position.x+mx*sp,nzz=monk.position.z+mz*sp;
     if(!collide(nx,monk.position.z))monk.position.x=nx;
     if(!collide(monk.position.x,nzz))monk.position.z=nzz;
     monk.rotation.y=Math.atan2(mx,mz);walkPhase+=dt*11;
-    monk.position.y=Math.abs(Math.sin(walkPhase))*.09;headG.rotation.z=Math.sin(walkPhase)*.06;
-  }else{monk.position.y*=.8;headG.rotation.z*=.8}
-  monk.scale.y=monkSit?.72:1;
-  /* 就近站点 */
+    U.armL.rotation.x=Math.sin(walkPhase)*.55;U.armR.rotation.x=-Math.sin(walkPhase)*.55;
+    if(!monkSit){U.legL.rotation.x=Math.sin(walkPhase)*.6;U.legR.rotation.x=-Math.sin(walkPhase)*.6}
+    monk.position.y=Math.abs(Math.sin(walkPhase))*.07;
+  }else{U.armL.rotation.x*=.85;U.armR.rotation.x*=.85;if(!monkSit){U.legL.rotation.x*=.85;U.legR.rotation.x*=.85}monk.position.y*=.8}
+  /* NPC */
+  npcs.forEach(n=>{const wp=n.wp[n.wi],dx=wp[0]-n.g.position.x,dz=wp[1]-n.g.position.z,d=Math.hypot(dx,dz),nU=n.g.userData;
+    if(d<.5){n.wi=(n.wi+1)%n.wp.length;nU.armL.rotation.x*=.8;nU.armR.rotation.x*=.8;nU.legL.rotation.x*=.8;nU.legR.rotation.x*=.8}
+    else{n.g.position.x+=dx/d*n.sp*dt;n.g.position.z+=dz/d*n.sp*dt;n.g.rotation.y=Math.atan2(dx,dz);n.ph+=dt*9;
+      nU.armL.rotation.x=Math.sin(n.ph)*.5;nU.armR.rotation.x=-Math.sin(n.ph)*.5;nU.legL.rotation.x=Math.sin(n.ph)*.55;nU.legR.rotation.x=-Math.sin(n.ph)*.55}
+    n.sayT-=dt;if(n.sayT<0){n.sayT=9+Math.random()*10;drawBubble(n,NPC_LINES[Math.floor(Math.random()*NPC_LINES.length)]);setTimeout(()=>n.bub.visible=false,3400)}});
+  /* 菩提子 */
+  beadItems.forEach((it,i)=>{if(!it.b.visible)return;it.b.position.y=.8+Math.sin(t*2.4+i)*.13;it.halo.position.y=it.b.position.y;it.b.rotation.y=t*1.5;
+    if(Math.hypot(monk.position.x-it.x,monk.position.z-it.z)<1.35){it.b.visible=false;it.halo.visible=false;S.beadsGot.push(it.i);ding();addMerit(1);renderTop();
+      toast(S.beadsGot.length>=12?"菩提子集齐了！好兆头 🫘":`捡到一颗菩提子（${S.beadsGot.length}/12）`)}});
+  /* 香烟 / 落叶 / 云 / 锦鲤 / 河灯 */
+  smoke.visible=smokeOn||(sticksG.visible&&!!S.journey.incense);
+  if(smoke.visible){for(let i=0;i<SMOKE_N;i++){const d=smokeDat[i];d.h+=dt*d.s;if(d.h>6.5)d.h=0;
+    smokePos[i*3]=Math.cos(d.a)*d.r+Math.sin(d.h*1.3)*.26;smokePos[i*3+1]=d.h;smokePos[i*3+2]=Math.sin(d.a)*d.r}
+    smokeGeo.attributes.position.needsUpdate=true}
+  for(let i=0;i<LEAF_N;i++){const d=leafDat[i];d.y-=dt*d.sp;d.x+=Math.sin(t+d.ph)*dt*.7;if(d.y<0){d.y=15+Math.random()*3;d.x=Math.random()*70-35;d.z=Math.random()*60-30}
+    leafPos[i*3]=d.x;leafPos[i*3+1]=d.y;leafPos[i*3+2]=d.z}
+  leafGeo.attributes.position.needsUpdate=true;
+  clouds.forEach(c=>{c.g.position.x+=c.sp*dt;if(c.g.position.x>85)c.g.position.x=-85});
+  kois.forEach(k=>{k.a+=dt*k.sp;k.g.position.x=Math.cos(k.a)*k.r;k.g.position.z=Math.sin(k.a)*k.r;k.g.rotation.y=-k.a});
+  for(let i=pondLanterns.length-1;i>=0;i--){const L=pondLanterns[i];L.t+=dt;L.g.position.x=-4.4+L.t*.42;L.g.position.y=.16+Math.sin(L.t*2+i)*.05;L.g.rotation.y=L.t*.1;
+    if(L.t>22){pond.remove(L.g);pondLanterns.splice(i,1)}}
+  STATIONS.forEach((s,i)=>{if(s.ring.visible){s.ring.scale.setScalar(1+Math.sin(t*2.6+i)*.07);s.ring.material.opacity=.65+Math.sin(t*2.6+i)*.25}});
+  /* 指引 */
+  const nxId=nextStep(),target=nxId?STATIONS.find(s=>s.id===nxId):null;
+  if(target){pillar.visible=true;pillar.position.x=target.x;pillar.position.z=target.z;pillar.material.opacity=.13+Math.sin(t*2.2)*.05;
+    const dx=target.x-monk.position.x,dz=target.z-monk.position.z,dist=Math.hypot(dx,dz);
+    guideArrow.visible=dist>4.5;guideArrow.rotation.y=Math.atan2(dx,dz)-monk.rotation.y;guideArrow.position.y=3.35+Math.sin(t*3)*.14;
+  }else{pillar.visible=false;guideArrow.visible=false}
+  /* 就近站点 + 提示 */
   let best=null,bd=1e9;for(const s of STATIONS){const d=Math.hypot(monk.position.x-s.x,monk.position.z-s.z);if(d<bd){bd=d;best=s}}
-  const newNear=bd<3.4?best:null;
-  if(newNear!==nearStation){nearStation=newNear;setPrompt()}
-  else if(nearStation&&(nearStation.id==="fish"))setPrompt();
-  /* 相机跟随（俯视斜角） */
-  const cx=monk.position.x,cz=monk.position.z;
-  camera.position.lerp(new THREE.Vector3(cx*.82,30,cz*.82+19),.06);
-  camera.lookAt(camera.position.x,0,camera.position.z-10);
+  nearStation=bd<3.4?best:null;
+  if(!busy&&!medTimer){let txt="";
+    if(nearStation)txt=nearStation.id==="fish"&&!nearStation.done()?`木鱼 · 按 E 敲（已敲 ${fishCount}/10）`:`${nearStation.name} · 按 E ${nearStation.act}`;
+    else if(target)txt=`下一站：${target.name} · ${Math.round(bd===1e9?0:Math.hypot(target.x-monk.position.x,target.z-monk.position.z))} 米`;
+    if(txt!==promptCache){promptCache=txt;setPrompt(txt||null)}}
+  /* 相机 */
+  shake=Math.max(0,shake-dt*1.4);
+  const shx=(Math.random()-.5)*shake*.3,shy=(Math.random()-.5)*shake*.2;
+  const tx=Math.max(-24,Math.min(24,monk.position.x)),tz=Math.max(-14,Math.min(33,monk.position.z));
+  camera.position.lerp(new THREE.Vector3(tx+shx,27.5,monk.position.z+15.5+shy),.07);
+  camera.position.x=Math.max(-26,Math.min(26,camera.position.x));camera.position.z=Math.max(-16,Math.min(48,camera.position.z));
+  camera.lookAt(monk.position.x+shx,0,monk.position.z-3);
   renderer.render(scene,camera)}
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-/* ============ 启动 ============ */
+setInterval(()=>{if(Math.random()<.6)chirp()},8000);
+/* ================= 启动 ================= */
 renderTop();renderJourney();
+if(S.journey.incense){sticksG.visible=true;smokeOn=true;burnerLight.intensity=1.2}
 $("#loading").style.display="none";
-if(sticksG&&S.journey.incense)sticksG.visible=true;
 animate();
 if(!localStorage.getItem("temple3dVisited")){localStorage.setItem("temple3dVisited","1");
-  modal("欢迎来到云上清凉寺 · 3D 版 🙏","操控小和尚在寺里走动（WASD / 方向键，手机用左下摇杆），走近任何一个金色光圈，按 E 或点「礼佛」按钮，就能进行那一项仪式。\n\n跟着左侧清单走完十一项，今日礼佛就圆满了。功德与经典版互通。",true)}
+  modal("欢迎来到云上清凉寺 · 3D 版 🙏","操控小和尚在寺里走动（WASD / 方向键，手机用左下摇杆）。\n\n跟着头顶的金色箭头和光柱去下一站，走近光圈按 E 礼佛。路上金色的菩提子可以捡，一颗 +1 功德，每天 12 颗。\n\n院里还有两位师兄在散步，可以凑近看看他们说什么。",true)}
 </script>
 </body>
 </html>
