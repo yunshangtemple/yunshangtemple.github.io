@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>云上清凉寺 · 网上寺庙 | 上香 敲木鱼 抽签 许愿</title>
+<meta name="description" content="一座开在云端的寺庙：签到、净手、敲钟、上香、拜佛、木鱼、念珠、抽签、许愿、放灯、打坐——完整的礼佛流程，做成一个安静的小游戏。">
+<style>
+:root{
+  --ink:#2b2118; --ink2:#5a4632; --paper:#f6efe3; --paper2:#efe4cf;
+  --gold:#c9962e; --gold2:#e7c268; --red:#a63d2a; --red2:#c8542f;
+  --jade:#4d7c59; --night:#1d2733; --card:#fffaf0; --line:#e0d0ac;
+  --shadow:0 6px 24px rgba(80,55,20,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:"Noto Serif SC","Songti SC","STSong",serif;background:var(--paper);color:var(--ink);
+  background-image:radial-gradient(ellipse at 50% -10%,#fdf8ec 0%,transparent 55%),radial-gradient(rgba(160,120,60,.05) 1px,transparent 1px);background-size:auto,22px 22px;}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none!important}
+
+/* ---------- 顶栏 ---------- */
+header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,#3a2c1c,#2b2118);color:#f3e5c3;
+  box-shadow:0 2px 14px rgba(0,0,0,.35)}
+.hbar{max-width:1060px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-size:22px;font-weight:900;letter-spacing:3px;color:var(--gold2)}
+.logo small{display:block;font-size:10px;letter-spacing:5px;color:#cbb27f;font-weight:400}
+.pill{background:rgba(255,240,200,.1);border:1px solid rgba(231,194,104,.45);border-radius:999px;padding:5px 12px;font-size:13px;display:flex;gap:6px;align-items:center}
+.pill b{color:var(--gold2);font-size:15px}
+.hbar .sp{flex:1}
+.iconbtn{background:none;border:1px solid rgba(231,194,104,.45);color:#f3e5c3;border-radius:999px;width:34px;height:34px;font-size:16px}
+
+/* ---------- 山门场景 ---------- */
+.scene{max-width:1060px;margin:0 auto;padding:14px 14px 0}
+.scenebox{border-radius:18px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line);background:linear-gradient(180deg,#a8c6d8 0%,#cfdde0 34%,#e9e2c8 60%,#d9c9a3 100%)}
+.scenebox svg{display:block;width:100%;height:auto}
+.verse{text-align:center;padding:12px 10px 2px;color:var(--ink2);font-size:14px;letter-spacing:2px}
+.verse b{color:var(--red);font-size:16px;letter-spacing:4px}
+
+/* ---------- 礼佛之旅 ---------- */
+.journey{max-width:1060px;margin:14px auto 0;padding:0 14px}
+.jcard{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px}
+.jcard h3{font-size:16px;letter-spacing:2px;color:var(--ink)}
+.jcard h3 span{float:right;font-size:12px;color:var(--ink2);letter-spacing:1px}
+.steps{display:flex;gap:6px;margin-top:12px;overflow-x:auto;padding-bottom:6px}
+.step{flex:0 0 auto;width:74px;text-align:center;padding:9px 2px 7px;border-radius:12px;border:1.5px dashed #cdbb90;background:#fdf6e3;position:relative}
+.step .ic{font-size:22px;display:block}
+.step .nm{font-size:12px;margin-top:3px;color:var(--ink2)}
+.step.done{border-style:solid;border-color:var(--jade);background:#edf4e6}
+.step.done::after{content:"✓";position:absolute;top:2px;right:6px;color:var(--jade);font-weight:900;font-size:13px}
+.step.now{border-color:var(--red2);border-style:solid;background:#fdf0e6;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(200,84,47,.35)}50%{box-shadow:0 0 0 6px rgba(200,84,47,0)}}
+.jbar{height:8px;background:#eadfc2;border-radius:99px;margin-top:10px;overflow:hidden}
+.jbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red2));border-radius:99px;transition:width .6s}
+.jnote{font-size:12px;color:var(--ink2);margin-top:7px}
+
+/* ---------- 仪式区 ---------- */
+main{max-width:1060px;margin:0 auto;padding:16px 14px 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,var(--gold),transparent)}
+.card h3{font-size:17px;letter-spacing:2px}
+.card h3 .tag{float:right;font-size:11px;background:#f3e3bb;color:#7a5a17;border-radius:99px;padding:2px 9px;letter-spacing:1px}
+.card .desc{font-size:13px;color:var(--ink2);line-height:1.7;margin:7px 0 10px;min-height:44px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0 2px}
+.bigbtn{background:linear-gradient(180deg,var(--red2),var(--red));color:#ffeec9;border:none;border-radius:999px;
+  padding:11px 26px;font-size:15px;letter-spacing:3px;box-shadow:0 4px 0 #7c2d1e,0 8px 16px rgba(140,50,20,.3);transition:.1s}
+.bigbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #7c2d1e}
+.bigbtn:disabled{filter:grayscale(.6);opacity:.55;transform:none;box-shadow:0 4px 0 #666}
+.goldbtn{background:linear-gradient(180deg,#e7c268,#c9962e);color:#4a3205;box-shadow:0 4px 0 #8a6a1c,0 8px 16px rgba(140,105,20,.3)}
+.goldbtn:active{box-shadow:0 1px 0 #8a6a1c}
+.minibtn{background:#fff;border:1.5px solid var(--gold);color:#7a5a17;border-radius:999px;padding:6px 15px;font-size:13px;letter-spacing:1px}
+.minibtn.on{background:var(--gold);color:#fff}
+.stat{font-size:13px;color:var(--ink2)}
+.stat b{color:var(--red);font-size:16px}
+.floater{position:absolute;font-weight:900;color:var(--gold);pointer-events:none;animation:floatUp 1.1s ease-out forwards;text-shadow:0 1px 0 #fff;z-index:5}
+@keyframes floatUp{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-64px) scale(1.25)}}
+
+/* 木鱼 */
+.fishwrap{position:relative;width:210px;height:170px;cursor:pointer;user-select:none}
+.fishwrap svg{width:100%;height:100%}
+.fishwrap:active svg{transform:scale(.965)}
+.fishwrap svg{transition:transform .06s}
+.stick{position:absolute;right:6px;top:-8px;font-size:40px;transform:rotate(24deg);transition:transform .07s;pointer-events:none}
+.fishwrap:active .stick{transform:rotate(-8deg) translate(-8px,12px)}
+.ring108{width:120px;height:120px}
+.ring108 circle{fill:none;stroke-width:9}
+.ring108 .bgc{stroke:#eadfc2}
+.ring108 .fgc{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .2s}
+.ring108 text{font-size:26px;font-weight:900;fill:var(--ink)}
+.ring108 .sm{font-size:11px;fill:var(--ink2)}
+
+/* 钟 */
+.bellwrap{cursor:pointer;user-select:none}
+.bellwrap svg{transform-origin:50% 0;transition:transform .3s}
+.bellwrap.swing svg{animation:swing 1.1s ease-in-out}
+@keyframes swing{0%{transform:rotate(0)}25%{transform:rotate(5deg)}55%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}100%{transform:rotate(0)}}
+
+/* 香 */
+.incense-stage{position:relative;width:280px;height:210px}
+#smokeCanvas{position:absolute;inset:0;pointer-events:none}
+.incense-svg{position:absolute;bottom:0;left:50%;transform:translateX(-50%)}
+.scentrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.burnbar{width:230px;height:7px;background:#eadfc2;border-radius:99px;overflow:hidden}
+.burnbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e7c268,#c8542f)}
+
+/* 拜佛 */
+.bowfig{transition:transform .8s ease}
+.bowing .bowfig{transform:translateY(16px) scaleY(.82) rotateX(30deg)}
+.halo{animation:halo 2.6s ease-in-out infinite}
+@keyframes halo{0%,100%{opacity:.45}50%{opacity:1}}
+
+/* 念珠 */
+.beads{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;max-width:300px}
+.bead{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#caa06a,#7a4a22 70%);border:1px solid #5d3715;transition:.15s}
+.bead.on{background:radial-gradient(circle at 35% 30%,#ffe9a8,var(--gold) 70%);border-color:#8a6a1c;transform:scale(1.18)}
+
+/* 抽签 */
+.tube{font-size:74px;cursor:pointer;user-select:none;display:inline-block}
+.tube.shake{animation:shake .12s 8}
+@keyframes shake{0%{transform:rotate(0)}25%{transform:rotate(-7deg) translateY(-4px)}75%{transform:rotate(7deg) translateY(2px)}100%{transform:rotate(0)}}
+.fortune{background:linear-gradient(180deg,#fff8e6,#fbeecd);border:1.5px solid var(--gold);border-radius:12px;padding:14px;width:100%;text-align:center}
+.fortune .lv{font-size:20px;font-weight:900;color:var(--red);letter-spacing:6px}
+.fortune .poem{font-size:16px;line-height:2;letter-spacing:2px;margin:8px 0;white-space:pre-line}
+.fortune .jie{font-size:13px;color:var(--ink2);line-height:1.8;text-align:left;background:rgba(255,255,255,.6);border-radius:8px;padding:9px 11px}
+
+/* 许愿墙 / 河灯 */
+textarea,input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;font-family:inherit;font-size:14px;background:#fffdf6;resize:vertical}
+.wall{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center}
+.wtag{background:linear-gradient(180deg,#c8542f,#a63d2a);color:#ffe9c4;border-radius:8px;padding:8px 10px;font-size:12px;max-width:150px;box-shadow:0 3px 8px rgba(140,50,20,.3);position:relative;word-break:break-all}
+.wtag::before{content:"";position:absolute;top:-6px;left:50%;width:2px;height:8px;background:#8a6a1c}
+.wtag small{display:block;opacity:.75;margin-top:3px;font-size:10px}
+.pond{position:relative;width:100%;height:150px;border-radius:12px;background:linear-gradient(180deg,#274b63,#3d6a86 60%,#2c546e);overflow:hidden}
+.lantern{position:absolute;font-size:30px;animation:drift linear forwards;filter:drop-shadow(0 0 12px rgba(255,190,80,.9))}
+@keyframes drift{from{transform:translateX(-40px) translateY(0)}to{transform:translateX(105vw) translateY(-8px)}}
+.pond .lwish{position:absolute;font-size:11px;color:#ffe9c4;text-shadow:0 1px 3px #000}
+
+/* 打坐 */
+.breath{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#ffeec9,#e7c268 65%,#c9962e);display:flex;align-items:center;justify-content:center;font-size:17px;letter-spacing:3px;color:#5d4305;box-shadow:0 0 0 12px rgba(231,194,104,.18);transition:transform 4s ease-in-out}
+.timerow{display:flex;gap:6px}
+
+/* 功课与成就 */
+.quest{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.quest:last-child{border-bottom:none}
+.quest .qic{font-size:19px}
+.quest .qp{margin-left:auto;font-size:12px;color:var(--ink2);white-space:nowrap}
+.quest .claim{background:var(--jade);color:#fff;border:none;border-radius:99px;padding:4px 13px;font-size:12px}
+.quest .claim:disabled{background:#bbb}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{width:76px;text-align:center;font-size:11px;color:var(--ink2)}
+.badge .bic{width:52px;height:52px;margin:0 auto 4px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;background:#eee2c6;filter:grayscale(1);opacity:.45;border:2px solid #d8c69a}
+.badge.got .bic{filter:none;opacity:1;background:radial-gradient(circle,#ffeec9,#e7c268);border-color:var(--gold);box-shadow:0 3px 10px rgba(180,130,30,.35)}
+.lvbar{height:9px;background:#eadfc2;border-radius:99px;overflow:hidden;margin-top:6px}
+.lvbar i{display:block;height:100%;background:linear-gradient(90deg,var(--jade),var(--gold))}
+
+/* 签到日历 */
+.cal{display:flex;gap:5px;justify-content:center}
+.cal div{width:34px;height:40px;border-radius:8px;background:#f3ead2;border:1px solid var(--line);font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink2)}
+.cal div.on{background:var(--jade);color:#fff;border-color:var(--jade)}
+.cal div.today{border-color:var(--red2);border-width:2px}
+
+/* 底部 */
+footer{max-width:1060px;margin:22px auto 0;padding:0 14px 34px;color:var(--ink2);font-size:12px;line-height:1.9;text-align:center}
+footer a{color:var(--gold);text-decoration:none}
+
+/* 弹窗 */
+.modal{position:fixed;inset:0;background:rgba(30,20,8,.55);display:flex;align-items:center;justify-content:center;z-index:99;padding:18px}
+.modal .mbox{background:var(--card);border-radius:18px;max-width:420px;width:100%;padding:24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4);border:1px solid var(--gold)}
+.modal h3{letter-spacing:3px;font-size:19px}
+.modal p{font-size:14px;color:var(--ink2);line-height:1.9;margin:10px 0 16px;white-space:pre-line}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);background:#2b2118;color:#ffeec9;padding:11px 22px;border-radius:999px;font-size:14px;letter-spacing:1px;z-index:120;transition:.35s;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(max-width:560px){.logo{font-size:19px}.card .desc{min-height:0}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hbar">
+    <div class="logo">云上清凉寺<small>ONLINE TEMPLE</small></div>
+    <div class="sp"></div>
+    <div class="pill">🪷 功德 <b id="uiMerit">0</b></div>
+    <div class="pill">🏅 <span id="uiLevel">初入山门</span></div>
+    <div class="pill">🔥 连签 <b id="uiStreak">0</b> 天</div>
+    <a class="pill" href="game.html" style="text-decoration:none;background:linear-gradient(180deg,#d9a441,#b3771d);color:#fff;border-color:#8a6a1c">🎮 3D 游戏版</a>
+    <button class="iconbtn" id="soundBtn" title="声音开关">🔔</button>
+  </div>
+</header>
+
+<div class="scene">
+  <div class="scenebox">
+    <svg viewBox="0 0 1060 300" role="img" aria-label="云上清凉寺山门">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb8cf"/><stop offset=".55" stop-color="#cfdde0"/><stop offset="1" stop-color="#efe6c4"/></linearGradient>
+        <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6670"/><stop offset="1" stop-color="#39424a"/></linearGradient>
+      </defs>
+      <rect width="1060" height="300" fill="url(#sky)"/>
+      <circle cx="905" cy="52" r="27" fill="#f7d774" opacity=".9"/><circle cx="905" cy="52" r="40" fill="#f7d774" opacity=".22"/>
+      <path d="M0 210 Q140 120 300 190 T640 175 T1060 200 V300 H0 Z" fill="#7d9b76" opacity=".65"/>
+      <path d="M0 235 Q200 165 430 225 T1060 230 V300 H0 Z" fill="#5f8260" opacity=".8"/>
+      <g fill="#476b4c"><path d="M60 236 l16-38 16 38z"/><path d="M92 242 l13-30 13 30z"/><path d="M940 240 l16-40 16 40z"/><path d="M905 246 l12-28 12 28z"/></g>
+      <!-- 钟楼 -->
+      <g><rect x="118" y="196" width="64" height="52" fill="#8a5a36"/><path d="M104 198 L150 168 L196 198 Z" fill="url(#roof)"/><rect x="140" y="206" width="20" height="26" rx="9" fill="#caa25e" stroke="#7a5a17" stroke-width="2"/><text x="150" y="262" text-anchor="middle" font-size="13" fill="#fff8e6">钟楼</text></g>
+      <!-- 大殿 -->
+      <g>
+        <rect x="392" y="176" width="276" height="86" fill="#9c3f2a"/>
+        <rect x="412" y="196" width="236" height="66" fill="#b5502f"/>
+        <path d="M368 180 L530 118 L692 180 Z" fill="url(#roof)"/>
+        <path d="M398 152 L530 100 L662 152 L646 164 L530 118 L414 164 Z" fill="url(#roof)"/>
+        <rect x="498" y="206" width="64" height="56" fill="#5d2d18"/>
+        <rect x="430" y="196" width="34" height="42" fill="#7c2d1e"/><rect x="596" y="196" width="34" height="42" fill="#7c2d1e"/>
+        <rect x="452" y="128" width="156" height="26" rx="4" fill="#2b2118"/><text x="530" y="147" text-anchor="middle" font-size="17" fill="#e7c268" letter-spacing="6">大雄宝殿</text>
+        <circle cx="530" cy="216" r="17" fill="#f7d774" opacity=".9"/><circle cx="530" cy="216" r="26" fill="#f7d774" opacity=".25"/>
+      </g>
+      <!-- 香炉 -->
+      <g><ellipse cx="530" cy="278" rx="46" ry="9" fill="#6d5636"/><rect x="500" y="252" width="60" height="24" rx="7" fill="#8a6f42"/><rect x="516" y="228" width="4" height="24" fill="#a63d2a"/><rect x="528" y="224" width="4" height="28" fill="#a63d2a"/><rect x="540" y="228" width="4" height="24" fill="#a63d2a"/><text x="530" y="296" text-anchor="middle" font-size="12" fill="#fff8e6">宝鼎</text></g>
+      <!-- 山门 -->
+      <g><rect x="806" y="200" width="10" height="58" fill="#6d4525"/><rect x="884" y="200" width="10" height="58" fill="#6d4525"/><path d="M792 202 L850 172 L908 202 Z" fill="url(#roof)"/><rect x="812" y="182" width="76" height="18" rx="3" fill="#2b2118"/><text x="850" y="196" text-anchor="middle" font-size="13" fill="#e7c268" letter-spacing="3">山门</text></g>
+      <!-- 石阶小路 -->
+      <path d="M472 300 L518 264 H542 L594 300 Z" fill="#cdbb90"/>
+      <g font-size="26"><text x="238" y="238">🌲</text><text x="716" y="230">🌲</text><text x="282" y="262">🎋</text><text x="742" y="258">🎋</text></g>
+    </svg>
+  </div>
+  <p class="verse"><b>云上清凉寺</b>　山不在高，有心则灵。完整的礼佛流程，做成一个安静的小游戏。</p>
+</div>
+
+<div class="journey">
+  <div class="jcard">
+    <h3>🚶 今日礼佛之旅 <span id="jDate"></span></h3>
+    <div class="steps" id="jSteps"></div>
+    <div class="jbar"><i id="jBarFill" style="width:0%"></i></div>
+    <p class="jnote" id="jNote">按顺序走完十一处，今日功课圆满，另有圆满功德相赠。</p>
+  </div>
+</div>
+
+<main>
+  <div class="grid" id="cards"></div>
+
+  <div class="grid" style="margin-top:14px">
+    <section class="card">
+      <h3>📜 今日功课 <span class="tag">每日刷新</span></h3>
+      <p class="desc">每天随机三项功课，完成领取额外功德。</p>
+      <div id="questList"></div>
+    </section>
+    <section class="card">
+      <h3>🏅 修行成就</h3>
+      <p class="desc">当前称号 <b id="lvName" style="color:var(--red)">初入山门</b>，距下一称号还差 <b id="lvNext">100</b> 功德。</p>
+      <div class="lvbar"><i id="lvFill" style="width:0%"></i></div>
+      <div class="badges" id="badgeList" style="margin-top:14px"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  云上清凉寺 · 一座开在云端的小庙 —— 上香、敲钟、木鱼、念珠、抽签、许愿、放灯、打坐，皆是游戏，图个心静。<br>
+  玩法参考了开源与公开作品：Still Temple（静寺）、Temple of Merit、Zen Temple、Incense Offering 等，在此致谢。<br>
+  进度只保存在你自己的浏览器里，不收集任何信息。愿你今日无烦忧。🙏
+</footer>
+
+<div class="modal hidden" id="modal"><div class="mbox"><h3 id="mTitle"></h3><p id="mText"></p><button class="bigbtn" id="mBtn">阿弥陀佛</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= 工具与存档 ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const DEF={merit:0,knocks:0,knockMeritDate:"",knockMeritToday:0,beadRounds:0,medMinutes:0,fortunes:0,
+  checkin:{},streak:0,lastCheckin:"",journeyDate:"",journey:{},questsDate:"",quests:[],wishes:[],lanterns:0,ach:[]};
+let S; try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem("templeSaveV1")||"{}"))}catch(e){S={...DEF}}
+if(S.journeyDate!==todayStr()){S.journeyDate=todayStr();S.journey={}}
+const save=()=>localStorage.setItem("templeSaveV1",JSON.stringify(S));
+function toast(t,ms=2200){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),ms)}
+function modal(t,x){$("#mTitle").textContent=t;$("#mText").textContent=x;$("#modal").classList.remove("hidden")}
+$("#mBtn").onclick=()=>$("#modal").classList.add("hidden");
+
+/* ================= 音效（WebAudio 合成） ================= */
+let AC=null, soundOn=true;
+function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+$("#soundBtn").onclick=e=>{soundOn=!soundOn;e.target.textContent=soundOn?"🔔":"🔕";if(soundOn)ding()};
+function knockSnd(){if(!soundOn)return;try{const c=ac(),t=c.currentTime;
+  const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(1150+Math.random()*250,t);o.frequency.exponentialRampToValueAtTime(300,t+.07);
+  g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.11);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.12);
+  const nb=c.createBuffer(1,c.sampleRate*.03,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const ns=c.createBufferSource();ns.buffer=nb;const f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=2600;
+  const g2=c.createGain();g2.gain.value=.25;ns.connect(f).connect(g2).connect(c.destination);ns.start(t);}catch(e){}}
+function bellSnd(big=true){if(!soundOn)return;try{const c=ac(),t=c.currentTime;const base=big?196:392;
+  [1,2.02,2.74,3.76,5.4].forEach((m,i)=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=base*m;
+  g.gain.setValueAtTime(.22/(i+1),t);g.gain.exponentialRampToValueAtTime(.0001,t+(big?3.2:1.8)-i*.3);o.connect(g).connect(c.destination);o.start(t);o.stop(t+3.4)});}catch(e){}}
+function ding(){if(!soundOn)return;try{const c=ac(),t=c.currentTime;[1318,1760].forEach((fq,i)=>{const o=c.createOscillator(),g=c.createGain();
+  o.frequency.value=fq;g.gain.setValueAtTime(.12,t+i*.09);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.5);o.connect(g).connect(c.destination);o.start(t+i*.09);o.stop(t+i*.09+.55)})}catch(e){}}
+function waterSnd(){if(!soundOn)return;try{const c=ac(),t=c.currentTime;const nb=c.createBuffer(1,c.sampleRate*.35,c.sampleRate),d=nb.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(i/d.length*Math.PI);const ns=c.createBufferSource();ns.buffer=nb;
+  const f=c.createBiquadFilter();f.type="lowpass";f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(300,t+.35);
+  const g=c.createGain();g.gain.value=.3;ns.connect(f).connect(g).connect(c.destination);ns.start(t);}catch(e){}}
+
+/* ================= 功德与等级 ================= */
+const LEVELS=[[0,"初入山门"],[100,"虔诚香客"],[300,"静心居士"],[800,"持戒行者"],[2000,"慈悲行者"],[5000,"般若智者"],[10000,"清净自在"]];
+function levelOf(m){let cur=LEVELS[0],nx=null;for(let i=0;i<LEVELS.length;i++){if(m>=LEVELS[i][0]){cur=LEVELS[i];nx=LEVELS[i+1]||null}}return{cur,nx}}
+function floater(host,txt){const r=host.getBoundingClientRect(),f=document.createElement("div");f.className="floater";f.textContent=txt;
+  f.style.left=(r.width/2-20+Math.random()*40)+"px";f.style.top="30px";host.appendChild(f);setTimeout(()=>f.remove(),1150)}
+function addMerit(n,host){S.merit+=n;if(host)floater(host,"功德 +"+n);renderTop();save();checkAch()}
+function renderTop(){$("#uiMerit").textContent=S.merit;$("#uiStreak").textContent=S.streak;
+  const{cur,nx}=levelOf(S.merit);$("#uiLevel").textContent=cur[1];$("#lvName").textContent=cur[1];
+  if(nx){$("#lvNext").textContent=nx[0]-S.merit;$("#lvFill").style.width=Math.min(100,(S.merit-cur[0])/(nx[0]-cur[0])*100)+"%";}
+  else{$("#lvNext").textContent="—（已至圆满）";$("#lvFill").style.width="100%"}}
+
+/* ================= 礼佛之旅 ================= */
+const FLOW=[["checkin","签到","🙏"],["wash","净手","💧"],["bell","敲钟","🔔"],["incense","上香","🪔"],["bow","拜佛","🧎"],["fish","木鱼","🐟"],["beads","念珠","📿"],["fortune","抽签","🎋"],["wish","许愿","🏮"],["lantern","放灯","🪷"],["meditate","打坐","🧘"]];
+function journeyDone(id){S.journey[id]=true;save();renderJourney();questProgress(id);
+  if(FLOW.every(f=>S.journey[f[0]])&&!S.journey._full){S.journey._full=true;addMerit(30);modal("今日圆满 🎉","十一处礼佛之旅全部走完，功德 +30。\n心诚则灵，愿你把这份安静带回生活里。");ding()}}
+function renderJourney(){$("#jDate").textContent=S.journeyDate;const box=$("#jSteps");box.innerHTML="";
+  const nextId=(FLOW.find(f=>!S.journey[f[0]])||[])[0];
+  FLOW.forEach(([id,nm,ic])=>{const d=document.createElement("div");d.className="step"+(S.journey[id]?" done":id===nextId?" now":"");
+    d.innerHTML=`<span class="ic">${ic}</span><div class="nm">${nm}</div>`;d.onclick=()=>{const el=document.getElementById("card-"+id);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})};box.appendChild(d)});
+  const done=FLOW.filter(f=>S.journey[f[0]]).length;$("#jBarFill").style.width=(done/FLOW.length*100)+"%";
+  $("#jNote").textContent=done===FLOW.length?"今日礼佛之旅已圆满，明日再来。🙏":`已完成 ${done} / ${FLOW.length} 处 —— 下一处：${(FLOW.find(f=>!S.journey[f[0]])||[])[1]||""}`}
+
+/* ================= 今日功课 ================= */
+const QPOOL=[
+ {id:"q_incense",ic:"🪔",txt:"上香 1 次",goal:1,hook:"incense"},{id:"q_bell",ic:"🔔",txt:"敲钟 3 声",goal:3,hook:"bell"},
+ {id:"q_fish",ic:"🐟",txt:"敲木鱼 50 下",goal:50,hook:"fish"},{id:"q_beads",ic:"📿",txt:"数满一串念珠（108）",goal:1,hook:"beads"},
+ {id:"q_bow",ic:"🧎",txt:"礼拜 3 次",goal:3,hook:"bow"},{id:"q_fortune",ic:"🎋",txt:"抽签 1 次",goal:1,hook:"fortune"},
+ {id:"q_wish",ic:"🏮",txt:"许一个愿",goal:1,hook:"wish"},{id:"q_lantern",ic:"🪷",txt:"放一盏河灯",goal:1,hook:"lantern"},
+ {id:"q_med",ic:"🧘",txt:"打坐 1 次",goal:1,hook:"meditate"},{id:"q_wash",ic:"💧",txt:"净手 1 次",goal:1,hook:"wash"}];
+function ensureQuests(){if(S.questsDate===todayStr()&&S.quests.length)return;
+  const seed=[...QPOOL].sort(()=>Math.random()-.5).slice(0,3);S.quests=seed.map(q=>({...q,prog:0,claimed:false}));S.questsDate=todayStr();save()}
+function questProgress(hook,amt=1){let changed=false;S.quests.forEach(q=>{if(q.hook===hook&&!q.claimed&&q.prog<q.goal){q.prog=Math.min(q.goal,q.prog+amt);changed=true}});if(changed){save();renderQuests()}}
+function renderQuests(){ensureQuests();const box=$("#questList");box.innerHTML="";
+  S.quests.forEach((q,i)=>{const d=document.createElement("div");d.className="quest";
+    d.innerHTML=`<span class="qic">${q.ic}</span><span>${q.txt}</span><span class="qp">${q.prog}/${q.goal}</span>`;
+    const b=document.createElement("button");b.className="claim";b.textContent=q.claimed?"已领 ✓":"领 +10";
+    b.disabled=!(q.prog>=q.goal&&!q.claimed);b.onclick=()=>{q.claimed=true;addMerit(10);toast("功课完成，功德 +10");renderQuests()};
+    d.appendChild(b);box.appendChild(d)})}
+
+/* ================= 成就 ================= */
+const ACHS=[
+ ["a_first","初入山门","第一次来到云上清凉寺",()=>S.merit>0,"🙏"],
+ ["a_knock100","木鱼百声","累计敲木鱼 100 下",()=>S.knocks>=100,"🐟"],
+ ["a_knock1000","千声不辍","累计敲木鱼 1000 下",()=>S.knocks>=1000,"🎵"],
+ ["a_bead","百八念珠","数满一串 108 念珠",()=>S.beadRounds>=1,"📿"],
+ ["a_bead10","珠不离手","累计数满 10 串念珠",()=>S.beadRounds>=10,"🔮"],
+ ["a_streak3","三日之约","连续签到 3 天",()=>S.streak>=3,"🌱"],
+ ["a_streak7","七日精进","连续签到 7 天",()=>S.streak>=7,"🌿"],
+ ["a_wish","心有所愿","许下 5 个愿望",()=>S.wishes.length>=5,"🏮"],
+ ["a_fortune","签筒常客","累计抽签 10 次",()=>S.fortunes>=10,"🎋"],
+ ["a_med","入定一刻","累计打坐 30 分钟",()=>S.medMinutes>=30,"🧘"],
+ ["a_merit1000","功德千重","总功德达到 1000",()=>S.merit>=1000,"🪷"],
+ ["a_full","一日圆满","一天内走完礼佛之旅",()=>!!S.journey._full,"☀️"]];
+function checkAch(){ACHS.forEach(([id,nm,ds,fn])=>{if(!S.ach.includes(id)&&fn()){S.ach.push(id);save();renderBadges();toast("🏅 成就解锁："+nm)}})}
+function renderBadges(){const box=$("#badgeList");box.innerHTML="";ACHS.forEach(([id,nm,ds,,ic])=>{const got=S.ach.includes(id);
+  const d=document.createElement("div");d.className="badge"+(got?" got":"");d.title=ds;d.innerHTML=`<div class="bic">${ic}</div>${nm}`;box.appendChild(d)})}
+
+/* ================= 仪式卡片 ================= */
+const CARDS=[
+ ["checkin","🙏 山门签到","每日第一件事","晨钟未起，先到山门报个到。每日签到功德 +10，连签有加成。"],
+ ["wash","💧 净手涤心","礼佛之前","入寺先净手，洗去尘劳，也洗去烦躁。轻点水盆三下。"],
+ ["bell","🔔 钟楼敲钟","闻钟声，烦恼轻","晨钟三响，惊醒梦中人。用力敲三下，听一听回声。"],
+ ["incense","🪔 上香供佛","三炷清香","选一种香，亲手点燃三炷。香烟起时，把心事说给佛听。"],
+ ["bow","🧎 大殿拜佛","三拜礼成","佛前三拜：一拜感恩，二拜忏悔，三拜发愿。"],
+ ["fish","🐟 敲木鱼","功德 +1","电子木鱼，敲一下，静一分。连敲有节奏，空格键也可以敲。"],
+ ["beads","📿 数念珠","一百零八","一珠一念，数满 108 颗为一串。急不得，慢慢来。"],
+ ["fortune","🎋 抽签问卜","心诚则灵","摇一摇签筒，抽一支签。签文仅供一乐，路还是自己走。"],
+ ["wish","🏮 许愿挂牌","把愿望挂起来","写下心愿，挂上许愿墙。愿望说出口，就完成了一半。"],
+ ["lantern","🪷 放河灯","顺水而去","把心事写在河灯上，放它顺水漂走，烦恼也一起漂走。"],
+ ["meditate","🧘 禅定打坐","呼吸之间","跟着圆环呼吸，打坐片刻。铃响为止，什么都不想。"]];
+const grid=$("#cards");
+CARDS.forEach(([id,title,tag,desc])=>{const s=document.createElement("section");s.className="card";s.id="card-"+id;
+  s.innerHTML=`<h3>${title}<span class="tag">${tag}</span></h3><p class="desc">${desc}</p><div class="stage" id="stage-${id}"></div>`;grid.appendChild(s)});
+
+/* ---- 签到 ---- */
+(function(){const st=$("#stage-checkin");const wk=["日","一","二","三","四","五","六"];
+  const cal=document.createElement("div");cal.className="cal";
+  const now=new Date(),monday=new Date(now);monday.setDate(now.getDate()-((now.getDay()+6)%7));
+  for(let i=0;i<7;i++){const d=new Date(monday);d.setDate(monday.getDate()+i);const ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const c=document.createElement("div");if(S.checkin[ds])c.className="on";if(ds===todayStr())c.classList.add("today");
+    c.innerHTML=`<span>周${wk[d.getDay()]}</span><span>${S.checkin[ds]?"✓":d.getDate()}</span>`;cal.appendChild(c)}
+  st.appendChild(cal);
+  const info=document.createElement("p");info.className="stat";st.appendChild(info);
+  const b=document.createElement("button");b.className="bigbtn";st.appendChild(b);
+  function draw(){const done=!!S.checkin[todayStr()];b.textContent=done?"今日已签到 ✓":"签 到";b.disabled=done;
+    info.innerHTML=done?`连签 <b>${S.streak}</b> 天，明日再来。`:`已连签 <b>${S.streak}</b> 天，签到功德 +10 起。`}
+  b.onclick=()=>{const t=todayStr();if(S.checkin[t])return;S.checkin[t]=true;
+    const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+    S.streak=S.lastCheckin===ys?S.streak+1:1;S.lastCheckin=t;
+    const bonus=10+Math.min(20,(S.streak-1)*2);addMerit(bonus,st);ding();journeyDone("checkin");draw();renderTop();
+    toast(`签到成功，功德 +${bonus}（连签 ${S.streak} 天）`)};draw()})();
+
+/* ---- 净手 ---- */
+(function(){const st=$("#stage-wash");let n=0;
+  st.innerHTML=`<div id="basin" style="font-size:76px;cursor:pointer;user-select:none">🪣</div><p class="stat">轻点水盆净手：<b id="washN">0</b> / 3</p>`;
+  const btn=document.createElement("button");btn.className="bigbtn";btn.textContent="净 手";st.appendChild(btn);
+  function tap(){if(n>=3)return;n++;waterSnd();$("#washN").textContent=n;$("#basin").textContent=n>=3?"✨":"💦";
+    if(n===3){addMerit(2,st);journeyDone("wash");toast("净手礼成，功德 +2");btn.disabled=true;btn.textContent="已净手 ✓"}}
+  btn.onclick=tap;$("#basin").onclick=tap;
+  if(S.journey.wash){n=3;$("#washN").textContent=3;$("#basin").textContent="✨";btn.disabled=true;btn.textContent="已净手 ✓"}})();
+
+/* ---- 敲钟 ---- */
+(function(){const st=$("#stage-bell");let n=S.journey.bell?3:0;
+  st.innerHTML=`<div class="bellwrap" id="bellW"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 6 L58 16 H42 Z" fill="#7a5a17"/><path d="M30 78 Q26 40 50 18 Q74 40 70 78 Z" fill="#caa25e" stroke="#8a6a1c" stroke-width="2"/><rect x="24" y="78" width="52" height="7" rx="3" fill="#a87f35"/><circle cx="50" cy="60" r="5" fill="#8a6a1c"/></svg></div><p class="stat">已敲 <b id="bellN">${n}</b> / 3 声</p>`;
+  const btn=document.createElement("button");btn.className="bigbtn";btn.textContent="敲 钟";st.appendChild(btn);
+  function ring(){if(n>=3){bellSnd();return}n++;bellSnd();const w=$("#bellW");w.classList.remove("swing");void w.offsetWidth;w.classList.add("swing");
+    $("#bellN").textContent=n;questProgress("bell");
+    if(n===3){addMerit(9,st);journeyDone("bell");toast("钟声三响，功德 +9");btn.textContent="再敲回声"}}
+  btn.onclick=ring;$("#bellW").onclick=ring})();
+
+/* ---- 上香 ---- */
+(function(){const st=$("#stage-incense");
+  st.innerHTML=`<div class="scentrow" id="scents"></div>
+  <div class="incense-stage"><canvas id="smokeCanvas" width="280" height="210"></canvas>
+  <svg class="incense-svg" width="200" height="120" viewBox="0 0 200 120"><g id="sticks"></g>
+  <ellipse cx="100" cy="106" rx="52" ry="10" fill="#6d5636"/><rect x="66" y="82" width="68" height="24" rx="8" fill="#8a6f42"/><rect x="60" y="76" width="80" height="10" rx="5" fill="#a5854f"/></svg></div>
+  <div class="burnbar"><i id="burnFill"></i></div><p class="stat" id="incenseStat">选香后点「点香」</p>`;
+  const btn=document.createElement("button");btn.className="bigbtn goldbtn";btn.textContent="点 香";st.appendChild(btn);
+  const SCENTS=[["檀香","烟气平稳，安神"],["沉香","烟厚而沉，静心"],["桂香","清甜微辛，醒神"],["莲香","清淡带粉，净心"]];
+  let scent=0;const srow=$("#scents");
+  SCENTS.forEach((s,i)=>{const b=document.createElement("button");b.className="minibtn"+(i===0?" on":"");b.textContent=s[0];b.title=s[1];
+    b.onclick=()=>{scent=i;$$("#scents .minibtn").forEach(x=>x.classList.remove("on"));b.classList.add("on");$("#incenseStat").textContent=s[0]+"："+s[1]};srow.appendChild(b)});
+  const sticks=$("#sticks");let lit=false;
+  function drawSticks(burn){sticks.innerHTML="";for(let i=0;i<3;i++){const x=88+i*12,h=58-burn*30;
+    sticks.innerHTML+=`<rect x="${x}" y="${76-h}" width="4" height="${h}" fill="#a63d2a"/><circle cx="${x+2}" cy="${74-h}" r="3.4" fill="${lit?"#ff9a3c":"#5d4632"}"/>`}}
+  drawSticks(0);
+  const cv=$("#smokeCanvas"),cx2=cv.getContext("2d");let parts=[],smoking=false;
+  (function loop(){cx2.clearRect(0,0,280,210);
+    if(smoking&&Math.random()<.5)parts.push({x:134+Math.random()*14,y:96,r:3+Math.random()*3,a:.35,vy:.5+Math.random()*.5,vx:(Math.random()-.5)*.3});
+    parts=parts.filter(p=>p.a>0.01);parts.forEach(p=>{p.y-=p.vy;p.x+=p.vx+Math.sin(p.y*.05)*.3;p.r+=.25;p.a-=.006;
+      const g=cx2.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*2.4);g.addColorStop(0,`rgba(210,205,195,${p.a})`);g.addColorStop(1,"rgba(210,205,195,0)");
+      cx2.fillStyle=g;cx2.beginPath();cx2.arc(p.x,p.y,p.r*2.4,0,7);cx2.fill()});
+    requestAnimationFrame(loop)})();
+  btn.onclick=()=>{if(lit)return;lit=true;ding();btn.disabled=true;$("#incenseStat").textContent="香烟袅袅，默念心愿……";
+    let p=0;smoking=true;const iv=setInterval(()=>{p+=2;drawSticks(p/100);$("#burnFill").style.width=p+"%";
+      if(p>=100){clearInterval(iv);smoking=false;addMerit(5,st);journeyDone("incense");
+        $("#incenseStat").textContent="一炷香燃尽，功德 +5。明日可再来上香。";toast("上香礼成，功德 +5")}},160)};
+  if(S.journey.incense){lit=true;drawSticks(1);btn.disabled=true;$("#burnFill").style.width="100%";$("#incenseStat").textContent="今日已上过香，余香未散。"}})();
+
+/* ---- 拜佛 ---- */
+(function(){const st=$("#stage-bow");let n=S.journey.bow?3:0;
+  st.innerHTML=`<div id="bowBox"><svg width="170" height="150" viewBox="0 0 170 150">
+    <circle class="halo" cx="85" cy="52" r="34" fill="#f7d774" opacity=".5"/>
+    <path d="M85 22 q10 14 0 24 q-10 -10 0 -24" fill="#e7c268"/>
+    <ellipse cx="85" cy="66" rx="17" ry="19" fill="#d9a84e"/><path d="M52 128 Q58 84 85 80 Q112 84 118 128 Q85 138 52 128Z" fill="#c9962e"/>
+    <g class="bowfig"><circle cx="85" cy="118" r="9" fill="#8a5a36"/><path d="M66 146 Q85 122 104 146 L104 150 L66 150Z" fill="#5d4632"/></g>
+    <rect x="30" y="146" width="110" height="4" rx="2" fill="#8a6f42"/></svg></div>
+    <p class="stat">已拜 <b id="bowN">${n}</b> / 3 拜</p>`;
+  const btn=document.createElement("button");btn.className="bigbtn";btn.textContent="合十礼拜";st.appendChild(btn);
+  btn.onclick=()=>{if(n>=3)return;const box=$("#bowBox");box.classList.add("bowing");ding();
+    setTimeout(()=>{box.classList.remove("bowing");n++;$("#bowN").textContent=n;questProgress("bow");
+      if(n===3){addMerit(6,st);journeyDone("bow");toast("三拜礼成，功德 +6");btn.disabled=true;btn.textContent="礼成 ✓"}},850)}})();
+
+/* ---- 木鱼 ---- */
+(function(){const st=$("#stage-fish");
+  st.innerHTML=`<div class="fishwrap" id="fishW"><span class="stick">🥢</span>
+  <svg viewBox="0 0 200 160"><ellipse cx="100" cy="88" rx="82" ry="58" fill="#a5713d"/><ellipse cx="100" cy="80" rx="82" ry="56" fill="#bb8449"/>
+  <path d="M40 62 Q100 30 160 62" stroke="#7a4a22" stroke-width="5" fill="none"/>
+  <path d="M58 108 Q100 128 142 108" stroke="#7a4a22" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <circle cx="66" cy="70" r="7" fill="#7a4a22"/><circle cx="134" cy="70" r="7" fill="#7a4a22"/>
+  <path d="M84 46 q16 -10 32 0" stroke="#7a4a22" stroke-width="4" fill="none"/></svg></div>
+  <p class="stat">今日已敲 <b id="fishToday">0</b> 下 · 累计 <b id="fishTotal">${S.knocks}</b> 下</p>
+  <p class="stat" style="font-size:12px">每下 +1 功德（每日计功德上限 50 下），点木鱼或按空格</p>`;
+  let today=0;const w=$("#fishW");
+  function hit(){S.knocks++;today++;knockSnd();$("#fishToday").textContent=today;$("#fishTotal").textContent=S.knocks;
+    if(S.knockMeritDate!==todayStr()){S.knockMeritDate=todayStr();S.knockMeritToday=0}
+    if(S.knockMeritToday<50){S.knockMeritToday++;addMerit(1,w)}else save();
+    questProgress("fish");if(today>=1)journeyDone("fish");checkAch()}
+  w.onclick=hit;document.addEventListener("keydown",e=>{if(e.code==="Space"&&!e.repeat&&document.activeElement.tagName!=="TEXTAREA"&&document.activeElement.tagName!=="INPUT"){e.preventDefault();hit()}})})();
+
+/* ---- 念珠 ---- */
+(function(){const st=$("#stage-beads");let n=0;
+  const beads=document.createElement("div");beads.className="beads";st.appendChild(beads);
+  for(let i=0;i<54;i++){const b=document.createElement("div");b.className="bead";beads.appendChild(b)}
+  const info=document.createElement("p");info.className="stat";info.innerHTML=`本串 <b id="beadN">0</b> / 108 · 已数满 <b>${S.beadRounds}</b> 串`;st.appendChild(info);
+  const btn=document.createElement("button");btn.className="bigbtn goldbtn";btn.textContent="拨一颗珠";st.appendChild(btn);
+  btn.onclick=()=>{n++;knockSnd();const bs=beads.children;
+    for(let i=0;i<54;i++)bs[i].classList.toggle("on",i<Math.ceil(n/2));
+    $("#beadN").textContent=n;
+    if(n>=108){S.beadRounds++;addMerit(10,st);journeyDone("beads");n=0;
+      setTimeout(()=>{for(let i=0;i<54;i++)bs[i].classList.remove("on");$("#beadN").textContent=0},600);
+      info.innerHTML=`本串 <b id="beadN">0</b> / 108 · 已数满 <b>${S.beadRounds}</b> 串`;
+      toast("一串念珠数满，功德 +10")}save()}})();
+
+/* ---- 抽签 ---- */
+const FORTUNES=[
+ ["上上签","签诗：春风得意马蹄疾\n一日看尽长安花","眼下正是顺风之时，想做的事放手去做，但记得给后来者留一朵花。"],
+ ["上上签","签诗：宝剑锋从磨砺出\n梅花香自苦寒来","苦日子快熬出头了。最后这一程最难走，稳住，香自来。"],
+ ["上签","签诗：山重水复疑无路\n柳暗花明又一村","别急着放弃。转个弯，路就出来了；问问身边人，或许答案就在眼前。"],
+ ["上签","签诗：长风破浪会有时\n直挂云帆济沧海","时机在路上了。把帆准备好——也就是把该学的学了、该备的备齐。"],
+ ["上签","签诗：千淘万漉虽辛苦\n吹尽狂沙始到金","筛选和坚持都有用。去掉不重要的，剩下的就是你的金子。"],
+ ["中上签","签诗：不经一番寒彻骨\n怎得梅花扑鼻香","过程冷是冷了点，但方向是对的。添件衣服，继续走。"],
+ ["中上签","签诗：海内存知己\n天涯若比邻","有位朋友能帮上忙，别自己硬扛。开口不丢人，欠的人情慢慢还。"],
+ ["中签","签诗：行到水穷处\n坐看云起时","事情到了平台期，不如停一停。坐下来看云，心里就有数了。"],
+ ["中签","签诗：欲穷千里目\n更上一层楼","想看得更远，先得站得更高。投资自己，是这支签的答案。"],
+ ["中签","签诗：莫道君行早\n更有早行人","别慌，也别自满。按自己的节奏走，别被别人的速度带乱。"],
+ ["中签","签诗：纸上得来终觉浅\n绝知此事要躬行","想一百遍不如做一遍。今天就把第一步迈出去，哪怕很小。"],
+ ["中平签","签诗：采菊东篱下\n悠然见南山","这支签劝你慢下来。钱要挣，日子也要过，今天适合早点休息。"],
+ ["中平签","签诗：小荷才露尖尖角\n早有蜻蜓立上头","好苗头刚出现，别拔苗助长。守住，夏天还长。"],
+ ["中平签","签诗：野火烧不尽\n春风吹又生","挫折只是暂时的。你的根还在，春风一到，又是新的一茬。"],
+ ["下签","签诗：屋漏偏逢连夜雨\n船迟又遇打头风","近期诸事不顺，宜守不宜攻。少做大决定，先把身体和睡眠照顾好。"],
+ ["下签","签诗：福无双至日\n祸不单行时","签不太好，但签只是签。低调行事、留好余地，等这一阵过去。"],
+ ["下签","签诗：抽刀断水水更流\n举杯消愁愁更愁","别用错误的方法解烦恼。睡一觉、走一走，比什么都管用。"],
+ ["中签","签诗：旧时王谢堂前燕\n飞入寻常百姓家","风水轮流转。失意时别看轻自己，得意时别看轻别人。"],
+ ["上签","签诗：金风玉露一相逢\n便胜却人间无数","有一场不错的相遇在等你——可能是人，可能是机会。出门走走。"],
+ ["中上签","签诗：问渠那得清如许\n为有源头活水来","想让日子清澈，得有新东西进来。读本书、学个新技能，都算。"],
+ ["上上签","签诗：好风凭借力\n送我上青云","有东风可借：政策、贵人、趋势，都在你这边。顺势而为，别逆风硬飞。"],
+ ["中签","签诗：山外青山楼外楼\n强中自有强中手","人外有人，心态放平。学别人的长处，比赢过别人重要。"],
+ ["中平签","签诗：两岸猿声啼不住\n轻舟已过万重山","难关其实已经过去大半了，你只是还没回过神。回头看看，走了多远。"],
+ ["上签","签诗：等闲识得东风面\n万紫千红总是春","春天不远了。把门窗打开，把计划拿出来晒晒太阳。"]];
+(function(){const st=$("#stage-fortune");
+  st.innerHTML=`<div class="tube" id="tube">🎋</div><p class="stat">默念所问之事，点签筒摇签</p><div id="fortuneBox" style="width:100%"></div>`;
+  const btn=document.createElement("button");btn.className="bigbtn";btn.textContent="摇 签";st.appendChild(btn);
+  let drawing=false;
+  btn.onclick=()=>{if(drawing)return;drawing=true;const t=$("#tube");t.classList.add("shake");knockSnd();
+    setTimeout(()=>{t.classList.remove("shake");const f=FORTUNES[Math.floor(Math.random()*FORTUNES.length)];S.fortunes++;
+      $("#fortuneBox").innerHTML=`<div class="fortune"><div class="lv">${f[0]}</div><div class="poem">${f[1].replace("签诗：","")}</div><div class="jie"><b>解签：</b>${f[2]}</div></div>`;
+      addMerit(3,st);journeyDone("fortune");ding();drawing=false;save()},1100)}})();
+
+/* ---- 许愿 ---- */
+(function(){const st=$("#stage-wish");
+  st.innerHTML=`<textarea id="wishTxt" rows="2" maxlength="40" placeholder="写下你的心愿（40 字以内）……"></textarea>
+  <div class="wall" id="wishWall"></div>`;
+  const btn=document.createElement("button");btn.className="bigbtn";btn.textContent="挂上许愿墙";st.appendChild(btn);
+  function drawWall(){$("#wishWall").innerHTML=S.wishes.slice(-12).reverse().map(w=>`<div class="wtag">${w.t.replace(/</g,"&lt;")}<small>${w.d}</small></div>`).join("")||'<p class="stat">许愿墙还空着，来挂第一块牌。</p>'}
+  drawWall();
+  btn.onclick=()=>{const v=$("#wishTxt").value.trim();if(!v){toast("先写下心愿再挂牌 🙏");return}
+    S.wishes.push({t:v,d:todayStr()});$("#wishTxt").value="";addMerit(3,st);journeyDone("wish");drawWall();ding();toast("愿望已挂上墙，功德 +3")}})();
+
+/* ---- 放河灯 ---- */
+(function(){const st=$("#stage-lantern");
+  st.innerHTML=`<input type="text" id="lanTxt" maxlength="20" placeholder="写给河灯的一句话（可留空）">
+  <div class="pond" id="pond"><span style="position:absolute;left:10px;top:8px;font-size:12px;color:#cfe6f5">🌙 放生池 · 河灯顺水而去</span></div>`;
+  const btn=document.createElement("button");btn.className="bigbtn goldbtn";btn.textContent="放河灯";st.appendChild(btn);
+  btn.onclick=()=>{const pond=$("#pond");const l=document.createElement("span");l.className="lantern";l.textContent="🏮";
+    const y=55+Math.random()*70;l.style.top=y+"px";l.style.left="0";l.style.animationDuration=(9+Math.random()*5)+"s";pond.appendChild(l);
+    const v=$("#lanTxt").value.trim();if(v){const w=document.createElement("span");w.className="lwish";w.textContent=v;
+      w.style.top=(y-14)+"px";w.style.left="6px";w.style.animation=`drift ${9+Math.random()*5}s linear forwards`;pond.appendChild(w);setTimeout(()=>w.remove(),15000)}
+    setTimeout(()=>l.remove(),15000);S.lanterns++;waterSnd();addMerit(5,st);journeyDone("lantern");$("#lanTxt").value="";toast("河灯放出去了，功德 +5")}})();
+
+/* ---- 打坐 ---- */
+(function(){const st=$("#stage-meditate");let timer=null,remain=0,total=0;
+  st.innerHTML=`<div class="breath" id="breathC">静坐</div>
+  <div class="timerow"><button class="minibtn" data-m="1">1 分钟</button><button class="minibtn" data-m="3">3 分钟</button><button class="minibtn" data-m="5">5 分钟</button></div>
+  <p class="stat" id="medStat">累计打坐 ${S.medMinutes} 分钟</p>`;
+  const btn=document.createElement("button");btn.className="bigbtn";btn.textContent="开始打坐";st.appendChild(btn);
+  const c=$("#breathC");let phase=0;
+  const breathIv=setInterval(()=>{if(!timer)return;phase=1-phase;c.style.transform=phase?"scale(1.18)":"scale(1)";c.textContent=phase?"吸 气":"呼 气"},4000);
+  $$("#stage-meditate .minibtn").forEach(b=>b.onclick=()=>{$$("#stage-meditate .minibtn").forEach(x=>x.classList.remove("on"));b.classList.add("on");total=remain=+b.dataset.m*60});
+  total=remain=60;$$("#stage-meditate .minibtn")[0].classList.add("on");
+  btn.onclick=()=>{if(timer){clearInterval(timer);timer=null;btn.textContent="开始打坐";c.textContent="静坐";c.style.transform="scale(1)";return}
+    bellSnd(false);btn.textContent="结束打坐";c.textContent="吸 气";c.style.transform="scale(1.18)";
+    timer=setInterval(()=>{remain--;if(remain<=0){clearInterval(timer);timer=null;bellSnd();
+      S.medMinutes+=Math.round(total/60);addMerit(10,st);journeyDone("meditate");
+      $("#medStat").textContent=`累计打坐 ${S.medMinutes} 分钟`;btn.textContent="开始打坐";c.textContent="圆满";toast("打坐圆满，功德 +10");remain=total}},1000)}})();
+
+/* ================= 初始化 ================= */
+renderTop();renderJourney();renderQuests();renderBadges();checkAch();
+if(!localStorage.getItem("templeVisited")){localStorage.setItem("templeVisited","1");
+  setTimeout(()=>modal("欢迎来到云上清凉寺 🙏","这里是一座开在云端的小庙。\n从山门签到开始，依次净手、敲钟、上香、拜佛、敲木鱼、数念珠、抽签、许愿、放河灯、打坐——走完今日礼佛之旅，攒功德、升称号、解锁成就。\n\n不急，慢慢来。先去签个到吧。"),600)}
+</script>
+</body>
+</html>
