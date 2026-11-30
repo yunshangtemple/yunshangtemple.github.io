@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>木鱼 · 云上清凉寺 | Wooden Fish · Qingliang Temple</title>
+<meta name="description" content="云上清凉寺的 3D 木鱼：敲一下，静一分。功德与寺中共享。A carved 3D wooden fish from Qingliang Temple — one knock, one breath.">
+<link rel="icon" href="favicon.png">
+<style>
+:root{
+  --room:#151915; --panel:#20251f; --ivory:#eee8d8; --muted:#b2b8a6;
+  --amber:#d8ad64; --line:#3d4438; --walnut:#8d542f;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  background:var(--room); color:var(--ivory);
+  font-family:"DM Sans","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  overflow-x:hidden; -webkit-tap-highlight-color:transparent;
+}
+.serif{font-family:"Instrument Serif","Noto Serif SC","Songti SC",Georgia,serif}
+/* ---------- top identity rail ---------- */
+header{
+  height:64px; display:flex; align-items:center; justify-content:space-between;
+  padding:0 40px; border-bottom:1px solid var(--line);
+}
+.brand{display:flex; align-items:center; gap:12px}
+.brand .mark{width:26px;height:26px;flex:none}
+.brand .name{font-size:24px; letter-spacing:.04em}
+.brand .sub{font-size:12px; color:var(--muted); letter-spacing:.18em; margin-top:2px}
+.rail-right{display:flex; align-items:center; gap:14px; font-size:13px; color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--amber);display:inline-block;margin-right:6px}
+.chip{
+  border:1px solid var(--line); background:var(--panel); color:var(--ivory);
+  border-radius:6px; padding:7px 12px; font-size:13px; cursor:pointer; text-decoration:none;
+}
+.chip:hover{border-color:var(--amber)}
+#meritChip{color:var(--amber); cursor:default}
+/* ---------- layout ---------- */
+main{
+  display:grid; grid-template-columns:270px 1fr 170px; gap:8px;
+  padding:24px 40px 8px; align-items:start; max-width:1560px; margin:0 auto;
+}
+.caption{padding-top:9vh}
+.eyebrow{font-size:11px; letter-spacing:.32em; color:var(--amber); margin-bottom:14px}
+.caption h1{font-size:40px; font-weight:400; line-height:1.15; margin-bottom:12px}
+.caption p{color:var(--muted); font-size:15px; line-height:1.65}
+.caption .spec{margin-top:22px; font-size:12px; letter-spacing:.14em; color:var(--muted); line-height:2}
+.stage{position:relative}
+#scene{width:100%; height:min(58vh,560px); display:block; border-radius:10px; cursor:pointer; touch-action:manipulation}
+.stage .hint{
+  position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
+  font-size:12px; letter-spacing:.22em; color:var(--muted); pointer-events:none; white-space:nowrap;
+}
+.metrics{padding-top:9vh}
+.metric{padding:14px 0; border-bottom:1px solid var(--line)}
+.metric:first-child{padding-top:0}
+.metric .k{font-size:11px; letter-spacing:.26em; color:var(--muted); text-transform:uppercase}
+.metric .v{font-size:38px; font-weight:600; font-variant-numeric:tabular-nums; line-height:1.2}
+.metric .v.flash{color:var(--amber); transition:none}
+.metric .v{transition:color .14s}
+.metric .note{font-size:12px; color:var(--muted); margin-top:2px}
+#rhythmTag{display:none; margin-top:8px; font-size:12px; color:#151915; background:var(--amber);
+  border-radius:999px; padding:3px 10px; width:max-content; letter-spacing:.08em}
+#rhythmTag.on{display:block}
+/* ---------- strike + dock ---------- */
+.under{max-width:1560px; margin:0 auto; padding:4px 40px 26px; text-align:center}
+#strikeBtn{
+  background:var(--amber); color:#1c1a12; border:none; cursor:pointer;
+  font-size:17px; font-weight:600; letter-spacing:.06em;
+  padding:15px 42px; border-radius:28px; min-height:52px;
+}
+#strikeBtn:active{transform:scale(.97)}
+.keycap{
+  display:inline-block; margin-left:10px; border:1px solid var(--line); border-bottom-width:2px;
+  border-radius:6px; padding:2px 9px; font-size:12px; color:var(--muted); vertical-align:2px;
+}
+.under .fine{margin-top:10px; font-size:12px; color:var(--muted)}
+.dock{
+  margin:18px auto 0; width:max-content; max-width:100%;
+  background:var(--panel); border:1px solid var(--line); border-radius:10px;
+  display:flex; align-items:stretch; overflow:hidden;
+}
+.dock .cell{display:flex; align-items:center; gap:9px; padding:12px 18px; min-height:44px}
+.dock .cell + .cell{border-left:1px solid var(--line)}
+.dock .lbl{font-size:13px; color:var(--muted); letter-spacing:.06em}
+.tgl{
+  width:42px; height:24px; border-radius:999px; border:1px solid var(--line);
+  background:#12150f; position:relative; cursor:pointer; flex:none; padding:0;
+}
+.tgl::after{content:""; position:absolute; top:2px; left:2px; width:18px; height:18px;
+  border-radius:50%; background:var(--muted); transition:left .18s, background .18s}
+.tgl[aria-pressed="true"]{background:#3a2f1a; border-color:var(--amber)}
+.tgl[aria-pressed="true"]::after{left:20px; background:var(--amber)}
+#autoState{font-size:12px; color:var(--amber); display:none}
+footer{
+  text-align:center; padding:6px 40px 30px; font-size:12px; color:var(--muted); line-height:1.9;
+}
+footer a{color:var(--muted)}
+:focus-visible{outline:2px solid var(--ivory); outline-offset:2px}
+/* floating calm messages */
+#floatLayer{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:5}
+.floatMsg{
+  position:absolute; transform:translate(-50%,0); color:var(--amber);
+  font-size:19px; letter-spacing:.14em; white-space:nowrap;
+  animation:floatUp .9s ease-out forwards; text-shadow:0 2px 14px rgba(0,0,0,.55);
+}
+@keyframes floatUp{from{opacity:0; margin-top:6px}18%{opacity:1}to{opacity:0; margin-top:-30px}}
+/* ---------- mobile ---------- */
+@media (max-width:900px){
+  header{height:54px; padding:0 20px}
+  .brand .name{font-size:19px}
+  .brand .sub{display:none}
+  main{grid-template-columns:1fr; padding:14px 20px 0}
+  .caption{padding-top:2px; order:0}
+  .caption h1{font-size:27px}
+  .caption p{font-size:13px}
+  .caption .spec{display:none}
+  .stage{order:1}
+  #scene{height:330px}
+  .metrics{order:2; padding-top:6px; display:grid; grid-template-columns:1fr 1fr; gap:0 22px}
+  .metric .v{font-size:29px}
+  .under{padding:10px 20px 20px}
+  #strikeBtn{width:100%}
+  .keycap{display:none}
+  .dock{flex-wrap:wrap; width:100%}
+  .dock .cell{flex:1 1 40%; justify-content:space-between}
+  footer{padding:4px 20px 24px}
+}
+@media (prefers-reduced-motion: reduce){
+  .floatMsg{animation-duration:.12s}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="19" rx="12" ry="8.5" fill="none" stroke="#d8ad64" stroke-width="2"/><path d="M7 17 Q16 12.5 25 17" stroke="#d8ad64" stroke-width="2" fill="none"/><circle cx="11" cy="16.4" r="1.4" fill="#d8ad64"/><circle cx="21" cy="16.4" r="1.4" fill="#d8ad64"/></svg>
+    <div>
+      <div class="name serif" data-i="brand">清凉木鱼</div>
+      <div class="sub" data-i="brandSub">云上清凉寺 · QINGLIANG TEMPLE</div>
+    </div>
+  </div>
+  <div class="rail-right">
+    <span><span class="dot"></span><span data-i="quiet">静 by design</span></span>
+    <span class="chip" id="meritChip">🪷 <span data-i="merit">功德</span> <b id="meritVal">0</b></span>
+    <button class="chip" id="langChip">EN</button>
+    <a class="chip" href="game.html" data-i="toGame">3D 全寺</a>
+    <a class="chip" href="index.html" data-i="toHome">回山门</a>
+  </div>
+</header>
+
+<main>
+  <aside class="caption">
+    <div class="eyebrow" data-i="eyebrow">一 日 一 课 · A SMALL DAILY RITUAL</div>
+    <h1 class="serif" data-i="h1">敲一敲，心就静了</h1>
+    <p data-i="intro">一方胡桃木鱼，悬在石台之上。点木鱼、按按钮，或敲空格——槌落、声响、心定。</p>
+    <div class="spec"><span data-i="spec1">胡桃木 · 手工雕槽</span><br><span data-i="spec2">功德与寺中共享 · 每日计功德 50 下</span></div>
+  </aside>
+
+  <section class="stage">
+    <canvas id="scene" role="img" aria-label="3D wooden fish — tap to knock"></canvas>
+    <div class="hint" data-i="hint">点 木 鱼 · 或 按 空 格</div>
+  </section>
+
+  <aside class="metrics">
+    <div class="metric">
+      <div class="k" data-i="mToday">今日 Today</div>
+      <div class="v" id="todayVal">0</div>
+      <div class="note" data-i="mTodayNote">今日已敲</div>
+    </div>
+    <div class="metric">
+      <div class="k" data-i="mTotal">累计 Total</div>
+      <div class="v" id="totalVal">0</div>
+      <div class="note" data-i="mSession">本次 <span id="sessionVal">0</span> 下</div>
+    </div>
+    <div class="metric">
+      <div class="k" data-i="mRhythm">连击 Rhythm</div>
+      <div class="v" id="streakVal">0</div>
+      <div class="note" data-i="mRhythmNote">不疾不徐，自有节奏</div>
+      <div id="rhythmTag" data-i="inRhythm">入 静</div>
+    </div>
+  </aside>
+</main>
+
+<div class="under">
+  <button id="strikeBtn"><span data-i="strike">敲 木 鱼</span><span class="keycap">Space</span></button>
+  <div class="fine" data-i="fine">声音在第一次敲击后开启 · 每下 +1 功德（每日上限 50），之后只记声数</div>
+  <div class="dock" role="group" aria-label="settings">
+    <div class="cell">
+      <span class="lbl" data-i="dSound">声音</span>
+      <button class="tgl" id="soundTgl" aria-pressed="true" aria-label="Sound"></button>
+    </div>
+    <div class="cell">
+      <span class="lbl" data-i="dAmb">环境音</span>
+      <button class="tgl" id="ambTgl" aria-pressed="false" aria-label="Ambience"></button>
+    </div>
+    <div class="cell">
+      <span class="lbl" data-i="dAuto">自动敲</span>
+      <button class="tgl" id="autoTgl" aria-pressed="false" aria-label="Auto tap"></button>
+      <span id="autoState" data-i="autoState">缓敲 · 50 下/分</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div data-i="foot1">为片刻安宁而作。进度只保存在你自己的浏览器里。</div>
+  <div><span data-i="foot2">木鱼体验的动效与声音设计参考了 VibeFather「3D 木鱼」模板（CC BY-NC 4.0），几何与代码为本寺原创。</span></div>
+</footer>
+
+<div id="floatLayer"></div>
+
+<script src="three.min.js"></script>
+<script>
+"use strict";
+/* ================= save (shared with the temple) ================= */
+const DEF={merit:0,knocks:0,knockMeritDate:"",knockMeritToday:0,beadRounds:0,fortunes:0,wishes:[],lanterns:0,medMinutes:0,checkin:{},streak:0,lastCheckin:"",ach:{},quests:null,questDate:"",journey:{},journeyDate:"",sound:true,beadsDate:"",beadsGot:[]};
+let S; try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem("templeSaveV1")||"{}"))}catch(e){S=Object.assign({},DEF)}
+function save(){try{localStorage.setItem("templeSaveV1",JSON.stringify(S))}catch(e){}}
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+/* muyu-local daily counter */
+let MT; try{MT=JSON.parse(localStorage.getItem("muyuToday")||"{}")}catch(e){MT={}}
+if(MT.date!==todayStr()){MT={date:todayStr(),count:0}}
+function saveMT(){try{localStorage.setItem("muyuToday",JSON.stringify(MT))}catch(e){}}
+
+/* ================= i18n ================= */
+let sessionCount=0, streak=0, lastHitAt=0;
+let LANG=localStorage.getItem("templeLang")||(((navigator.language||"zh").toLowerCase().startsWith("zh"))?"zh":"en");
+const DICT={
+ brand:["清凉木鱼","Qingliang Wooden Fish"],
+ brandSub:["云上清凉寺 · QINGLIANG TEMPLE","QINGLIANG TEMPLE · 云上清凉寺"],
+ quiet:["静 by design","Quiet by design"],
+ merit:["功德","Merit"],
+ toGame:["3D 全寺","3D Temple"],
+ toHome:["回山门","Temple Home"],
+ eyebrow:["一 日 一 课 · A SMALL DAILY RITUAL","A SMALL DAILY RITUAL"],
+ h1:["敲一敲，心就静了","One knock, a quieter mind"],
+ intro:["一方胡桃木鱼，悬在石台之上。点木鱼、按按钮，或敲空格——槌落、声响、心定。","A walnut wooden fish floats above its stone plinth. Tap the fish, press the button, or hit Space — the mallet falls, the sound rings, the mind settles."],
+ spec1:["胡桃木 · 手工雕槽","Walnut · hand-carved slit"],
+ spec2:["功德与寺中共享 · 每日计功德 50 下","Merit is shared with the temple · 50 merit knocks a day"],
+ hint:["点 木 鱼 · 或 按 空 格","TAP THE FISH · OR PRESS SPACE"],
+ mToday:["今日 Today","Today"],
+ mTodayNote:["今日已敲","knocked today"],
+ mTotal:["累计 Total","Total"],
+ mSession:["本次 SESSION 下","this session"],
+ mRhythm:["连击 Rhythm","Rhythm"],
+ mRhythmNote:["不疾不徐，自有节奏","Keep a gentle rhythm"],
+ inRhythm:["入 静","In rhythm"],
+ strike:["敲 木 鱼","Strike the wood"],
+ fine:["声音在第一次敲击后开启 · 每下 +1 功德（每日上限 50），之后只记声数","Sound begins with your first tap · +1 merit per knock (50 a day), then knocks only"],
+ dSound:["声音","Sound"], dAmb:["环境音","Ambience"], dAuto:["自动敲","Auto tap"],
+ autoState:["缓敲 · 50 下/分","Slow rhythm · 50 taps/min"],
+ foot1:["为片刻安宁而作。进度只保存在你自己的浏览器里。","Made for a small pause. Progress lives only in your browser."],
+ foot2:["木鱼体验的动效与声音设计参考了 VibeFather「3D 木鱼」模板（CC BY-NC 4.0），几何与代码为本寺原创。","Motion & sound design inspired by VibeFather's 3D Wooden Fish template (CC BY-NC 4.0); geometry and code are this temple's own."]
+};
+function tt(k){const v=DICT[k];return v?v[LANG==="en"?1:0]:k}
+document.querySelectorAll("[data-i]").forEach(el=>{const k=el.getAttribute("data-i");
+  if(k==="mSession"){el.innerHTML=(LANG==="en"?"This session · ":"本次 ")+'<span id="sessionVal">'+sessionCount+"</span>"+(LANG==="en"?" knocks":" 下")}
+  else el.textContent=tt(k)});
+document.getElementById("langChip").textContent=LANG==="en"?"中":"EN";
+document.getElementById("langChip").onclick=()=>{localStorage.setItem("templeLang",LANG==="en"?"zh":"en");location.reload()};
+const CALM=LANG==="en"?["settle","breathe","let go","be still","softly","present"]:["心静","心安","放下","自在","缓缓","当下"];
+
+/* ================= counters ================= */
+const $=id=>document.getElementById(id);
+function renderCounts(flash){
+  $("todayVal").textContent=MT.count;
+  $("totalVal").textContent=S.knocks;
+  const sv=$("sessionVal"); if(sv)sv.textContent=sessionCount;
+  $("streakVal").textContent=streak;
+  $("meritVal").textContent=S.merit;
+  $("rhythmTag").className=streak>=3?"on":""; $("rhythmTag").id="rhythmTag";
+  if(flash){["todayVal","totalVal"].forEach(id=>{const e=$(id);e.classList.add("flash");setTimeout(()=>e.classList.remove("flash"),140)})}
+}
+</script>
+<script>
+"use strict";
+const REDUCED=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* ================= audio (all synthesized) ================= */
+let AC=null, master=null, verb=null, soundOn=true, ambOn=false, ambNodes=null;
+function audioInit(){
+  if(AC)return;
+  try{
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    master=AC.createGain(); master.gain.value=.9; master.connect(AC.destination);
+    /* tiny generated-impulse reverb */
+    const len=Math.floor(AC.sampleRate*.45), ir=AC.createBuffer(2,len,AC.sampleRate);
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
+    verb=AC.createConvolver(); verb.buffer=ir;
+    const wet=AC.createGain(); wet.gain.value=.20; verb.connect(wet); wet.connect(master);
+  }catch(e){AC=null}
+}
+function knockSound(){
+  if(!AC||!soundOn)return;
+  if(AC.state==="suspended")AC.resume();
+  const t=AC.currentTime;
+  function tone(freq,type,peak,dur){
+    const o=AC.createOscillator(), g=AC.createGain();
+    o.type=type; o.frequency.setValueAtTime(freq,t);
+    o.frequency.exponentialRampToValueAtTime(freq*.82,t+dur);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+.004);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g); g.connect(master); g.connect(verb);
+    o.start(t); o.stop(t+dur+.05);
+  }
+  tone(185,"sine",.55,.28); tone(472,"triangle",.20,.11); tone(1240,"sine",.05,.04);
+  /* woody transient */
+  const nb=AC.createBuffer(1,AC.sampleRate*.03,AC.sampleRate), nd=nb.getChannelData(0);
+  for(let i=0;i<nd.length;i++)nd[i]=(Math.random()*2-1)*(1-i/nd.length);
+  const ns=AC.createBufferSource(); ns.buffer=nb;
+  const bp=AC.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=1900; bp.Q.value=.8;
+  const ng=AC.createGain(); ng.gain.value=.30;
+  ns.connect(bp); bp.connect(ng); ng.connect(master); ns.start(t);
+}
+function ambience(on){
+  if(!AC)return;
+  if(on&&!ambNodes){
+    const g=AC.createGain(); g.gain.value=0; g.connect(master);
+    g.gain.linearRampToValueAtTime(.5,AC.currentTime+.3);
+    const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate), nd=nb.getChannelData(0);
+    let last=0; for(let i=0;i<nd.length;i++){const w=Math.random()*2-1; last=(last+.02*w)/1.02; nd[i]=last*3}
+    const ns=AC.createBufferSource(); ns.buffer=nb; ns.loop=true;
+    const lp=AC.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=420;
+    const ng=AC.createGain(); ng.gain.value=.05; ns.connect(lp); lp.connect(ng); ng.connect(g); ns.start();
+    const drones=[];
+    [96,144.5].forEach(f=>{const o=AC.createOscillator(),og=AC.createGain();
+      o.type="sine"; o.frequency.value=f; og.gain.value=.012; o.connect(og); og.connect(g); o.start(); drones.push(o)});
+    ambNodes={g,ns,drones};
+  }else if(!on&&ambNodes){
+    const n=ambNodes; ambNodes=null;
+    n.g.gain.linearRampToValueAtTime(0,AC.currentTime+.3);
+    setTimeout(()=>{try{n.ns.stop()}catch(e){} n.drones.forEach(o=>{try{o.stop()}catch(e){}}); try{n.g.disconnect()}catch(e){}},380);
+  }
+}
+
+/* ================= three scene ================= */
+const canvas=document.getElementById("scene");
+let renderer=null, scene, camera, fishG, fishBody, malletPivot, ripples=[], particles=null, dust=null;
+const clock={last:performance.now()};
+let dip=0, dipV=0, tilt=0, malletA=0, malletV=0, bobT=0;
+const MALLET_REST=-.55, MALLET_HIT=.28;
+
+function woodTexture(){
+  const c=document.createElement("canvas"); c.width=512; c.height=512;
+  const x=c.getContext("2d");
+  const grad=x.createLinearGradient(0,0,512,0);
+  grad.addColorStop(0,"#7c4525"); grad.addColorStop(.5,"#96603a"); grad.addColorStop(1,"#7c4525");
+  x.fillStyle=grad; x.fillRect(0,0,512,512);
+  for(let i=0;i<130;i++){ /* longitudinal grain */
+    const gx=Math.random()*512, w=.6+Math.random()*2.2, dark=Math.random()<.72;
+    x.strokeStyle=dark?("rgba(46,24,10,"+(.05+Math.random()*.16)+")"):("rgba(214,164,106,"+(.04+Math.random()*.08)+")");
+    x.lineWidth=w; x.beginPath();
+    let px=gx; x.moveTo(px,-10);
+    for(let y=0;y<=512;y+=64){px=gx+Math.sin(y*.02+i)*5+(Math.random()*4-2); x.lineTo(px,y)}
+    x.stroke();
+  }
+  for(let i=0;i<7;i++){ /* knots */
+    const kx=Math.random()*512, ky=Math.random()*512;
+    for(let r=9;r>1;r-=2){x.strokeStyle="rgba(46,24,10,"+(.10+(9-r)*.02)+")"; x.lineWidth=1.2;
+      x.beginPath(); x.ellipse(kx,ky,r*1.7,r,0,0,Math.PI*2); x.stroke()}
+  }
+  const t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.encoding=THREE.sRGBEncoding;
+  return t;
+}
+function shadowTexture(){
+  const c=document.createElement("canvas"); c.width=c.height=256;
+  const x=c.getContext("2d");
+  const g=x.createRadialGradient(128,128,10,128,128,126);
+  g.addColorStop(0,"rgba(0,0,0,.5)"); g.addColorStop(.6,"rgba(0,0,0,.28)"); g.addColorStop(1,"rgba(0,0,0,0)");
+  x.fillStyle=g; x.fillRect(0,0,256,256);
+  return new THREE.CanvasTexture(c);
+}
+function buildScene(){
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12;
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x151915);
+  scene.fog=new THREE.Fog(0x151915,11,24);
+  camera=new THREE.PerspectiveCamera(38,1,.1,60);
+  camera.position.set(0,2.6,8.6); camera.lookAt(0,1.35,0);
+
+  scene.add(new THREE.AmbientLight(0x39402f,.55));
+  const key=new THREE.SpotLight(0xffc98a,1.55,30,.62,.55,1.1);
+  key.position.set(5.5,6.5,4.5); key.castShadow=true;
+  key.shadow.mapSize.set(1024,1024); scene.add(key);
+  const rim=new THREE.PointLight(0xd8ad64,.5,16); rim.position.set(-4.5,3.2,-3); scene.add(rim);
+  const fill=new THREE.PointLight(0x8fa382,.28,18); fill.position.set(-3,2,6); scene.add(fill);
+
+  /* alcove: back wall + tall dim fins */
+  const wallMat=new THREE.MeshStandardMaterial({color:0x1b201b,roughness:.95});
+  const wall=new THREE.Mesh(new THREE.PlaneGeometry(30,16),wallMat);
+  wall.position.set(0,5,-5.4); wall.receiveShadow=true; scene.add(wall);
+  const finMat=new THREE.MeshStandardMaterial({color:0x232a22,roughness:.9});
+  for(let i=-3;i<=3;i++){ if(i===0)continue;
+    const fin=new THREE.Mesh(new THREE.BoxGeometry(.34,11,.9),finMat);
+    fin.position.set(i*2.35,4.4,-4.6); scene.add(fin);
+  }
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,26),new THREE.MeshStandardMaterial({color:0x171b16,roughness:1}));
+  floor.rotation.x=-Math.PI/2; floor.position.y=-.26; floor.receiveShadow=true; scene.add(floor);
+
+  /* stone plinth */
+  const stone=new THREE.MeshStandardMaterial({color:0x4a4d45,roughness:.92});
+  const plinth=new THREE.Mesh(new THREE.CylinderGeometry(2.35,2.55,.5,40),stone);
+  plinth.position.y=0; plinth.castShadow=true; plinth.receiveShadow=true; scene.add(plinth);
+  const plinthTop=new THREE.Mesh(new THREE.CylinderGeometry(2.0,2.2,.14,40),new THREE.MeshStandardMaterial({color:0x585b51,roughness:.85}));
+  plinthTop.position.y=.32; plinthTop.receiveShadow=true; scene.add(plinthTop);
+  const contact=new THREE.Mesh(new THREE.PlaneGeometry(3.6,2.8),
+    new THREE.MeshBasicMaterial({map:shadowTexture(),transparent:true,depthWrite:false}));
+  contact.rotation.x=-Math.PI/2; contact.position.y=.40; scene.add(contact);
+
+  /* ---- the wooden fish ---- */
+  fishG=new THREE.Group(); fishG.position.y=1.62; scene.add(fishG);
+  const wood=woodTexture();
+  const fishMat=new THREE.MeshStandardMaterial({map:wood,bumpMap:wood,bumpScale:.012,roughness:.58,metalness:.02});
+  const geo=new THREE.SphereGeometry(1,56,40);
+  const pos=geo.attributes.position, v=new THREE.Vector3();
+  for(let i=0;i<pos.count;i++){
+    v.fromBufferAttribute(pos,i);
+    let{x,y,z}=v;
+    /* two soft face lobes on the front-top */
+    const lobe=(cx)=>{const d2=(x-cx)*(x-cx)*2.4+(z-.52)*(z-.52)*3.2+(y-.28)*(y-.28)*2.0; return Math.exp(-d2)*.14};
+    const lift=lobe(.44)+lobe(-.44);
+    const r=Math.sqrt(x*x+y*y+z*z)||1;
+    const push=1+lift;
+    x*=1.28*push; z*=.92*push; y*=.86;
+    if(y>0)y*= (1+lift*.5);
+    if(y<-.52)y=-.52-(y+.52)*.35; /* flattened base */
+    pos.setXYZ(i,x,y,z);
+  }
+  geo.computeVertexNormals();
+  fishBody=new THREE.Mesh(geo,fishMat);
+  fishBody.castShadow=true; fishBody.receiveShadow=true; fishG.add(fishBody);
+  /* carved sound slit: dark curved inset across the top front */
+  const slit=new THREE.Mesh(new THREE.TorusGeometry(.58,.05,10,32,Math.PI*.92),
+    new THREE.MeshStandardMaterial({color:0x1d0f06,roughness:.9}));
+  slit.position.set(0,.52,.42); slit.rotation.set(.5,0,Math.PI*.04); fishG.add(slit);
+  /* eyes */
+  const eyeMat=new THREE.MeshStandardMaterial({color:0x201105,roughness:.6});
+  [.47,-.47].forEach(ex=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),eyeMat);
+    eye.position.set(ex,.42,.86); fishG.add(eye)});
+  /* routed side ridges */
+  const ridgeMat=new THREE.MeshStandardMaterial({map:wood,roughness:.62});
+  [.18,-.16].forEach(ry=>{
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(1.0,.026,8,56),ridgeMat);
+    ring.rotation.x=Math.PI/2; ring.scale.set(1.27,.93,1); ring.position.y=ry; fishG.add(ring);
+  });
+  /* scalloped tail */
+  const tailMat=new THREE.MeshStandardMaterial({map:wood,roughness:.6});
+  for(let i=-1;i<=1;i++){
+    const fin=new THREE.Mesh(new THREE.ConeGeometry(.17,.62,4),tailMat);
+    fin.position.set(i*.17,.02,-1.0); fin.rotation.x=-Math.PI/2.25; fin.scale.z=.4; fin.castShadow=true; fishG.add(fin);
+  }
+  /* ---- mallet ---- */
+  malletPivot=new THREE.Group(); malletPivot.position.set(1.55,.78,.55); fishG.add(malletPivot);
+  const handle=new THREE.Mesh(new THREE.CylinderGeometry(.042,.05,1.25,10),
+    new THREE.MeshStandardMaterial({color:0x6e4525,roughness:.55}));
+  handle.position.y=-.5; handle.castShadow=true; malletPivot.add(handle);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.155,18,14),
+    new THREE.MeshStandardMaterial({color:0xe9ddc0,roughness:.85}));
+  head.scale.set(1,1.25,1); head.position.y=-1.12; head.castShadow=true; malletPivot.add(head);
+  [.07,-.07].forEach(off=>{
+    const wrap=new THREE.Mesh(new THREE.TorusGeometry(.152,.018,6,20),
+      new THREE.MeshStandardMaterial({color:0xc9b184,roughness:.8}));
+    wrap.position.y=-1.12+off; wrap.rotation.x=0; malletPivot.add(wrap);
+  });
+  malletPivot.rotation.z=MALLET_REST;
+
+  /* ripples (pooled) */
+  const ripMat=()=>new THREE.MeshBasicMaterial({color:0xd8ad64,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false});
+  for(let i=0;i<3;i++){
+    const m=new THREE.Mesh(new THREE.RingGeometry(.92,1.0,48),ripMat());
+    m.rotation.x=-Math.PI/2; m.position.y=.42; m.visible=false; scene.add(m);
+    ripples.push({m,t:1e9});
+  }
+  /* particles (pooled points) */
+  const pGeo=new THREE.BufferGeometry();
+  const pCount=18, pArr=new Float32Array(pCount*3);
+  pGeo.setAttribute("position",new THREE.BufferAttribute(pArr,3));
+  particles={pts:new THREE.Points(pGeo,new THREE.PointsMaterial({color:0xe8c98a,size:.07,transparent:true,opacity:0,depthWrite:false})),
+    vel:[],life:1e9};
+  for(let i=0;i<pCount;i++)particles.vel.push(new THREE.Vector3());
+  particles.pts.visible=false; scene.add(particles.pts);
+  /* dust motes */
+  const dGeo=new THREE.BufferGeometry(), dCount=90, dArr=new Float32Array(dCount*3);
+  for(let i=0;i<dCount;i++){dArr[i*3]=(Math.random()*14-7); dArr[i*3+1]=Math.random()*6+.4; dArr[i*3+2]=Math.random()*7-4}
+  dGeo.setAttribute("position",new THREE.BufferAttribute(dArr,3));
+  dust=new THREE.Points(dGeo,new THREE.PointsMaterial({color:0xcfd6bd,size:.035,transparent:true,opacity:.4,depthWrite:false}));
+  scene.add(dust);
+  resize(); animate();
+}
+function resize(){
+  if(!renderer)return;
+  const w=canvas.clientWidth||canvas.parentNode.clientWidth, h=canvas.clientHeight||330;
+  renderer.setSize(w,h,false);
+  camera.aspect=w/h; camera.updateProjectionMatrix();
+}
+window.addEventListener("resize",resize);
+
+/* spring-integrated animation */
+let ripIdx=0;
+function animate(){
+  requestAnimationFrame(animate);
+  const now=performance.now();
+  let dt=(now-clock.last)/1000; clock.last=now;
+  dt=Math.min(dt,.05);
+  if(document.hidden){return}
+  bobT+=dt;
+  /* mallet spring toward rest unless striking */
+  const mTarget=(strikeAnim>0)?MALLET_HIT:MALLET_REST;
+  if(strikeAnim>0)strikeAnim-=dt;
+  malletV+=((mTarget-malletA)*260-malletV*22)*dt;
+  malletA+=malletV*dt;
+  if(malletPivot)malletPivot.rotation.z=malletA;
+  /* body dip spring */
+  dipV+=((0-dip)*180-dipV*13)*dt; dip+=dipV*dt;
+  tilt+=((0-tilt)*150-tilt*12)*dt;
+  if(fishG){
+    const bob=REDUCED?0:Math.sin(bobT*2*Math.PI/5)*.035;
+    fishG.position.y=1.62+bob-dip;
+    fishG.rotation.x=tilt; fishG.rotation.z=tilt*.5;
+  }
+  /* ripples */
+  ripples.forEach(r=>{
+    if(r.t>0.7){r.m.visible=false; return}
+    r.t+=dt; const p=Math.min(r.t/.7,1);
+    const rad=.4+(2.3-.4)*p;
+    r.m.scale.set(rad,rad,rad);
+    r.m.material.opacity=.55*(1-p); r.m.visible=true;
+  });
+  /* particles */
+  if(particles&&particles.life<.6){
+    particles.life+=dt;
+    const arr=particles.pts.geometry.attributes.position.array;
+    for(let i=0;i<particles.vel.length;i++){
+      const vl=particles.vel[i];
+      arr[i*3]+=vl.x*dt; arr[i*3+1]+=vl.y*dt; arr[i*3+2]+=vl.z*dt;
+      vl.y-=1.6*dt; vl.multiplyScalar(1-1.4*dt);
+    }
+    particles.pts.geometry.attributes.position.needsUpdate=true;
+    particles.pts.material.opacity=Math.max(0,.9*(1-particles.life/.6));
+    particles.pts.visible=particles.pts.material.opacity>0;
+  } else if(particles){particles.pts.visible=false}
+  if(dust&&!REDUCED){dust.rotation.y+=dt*.012}
+  renderer.render(scene,camera);
+}
+let strikeAnim=0;
+function strikeVisual(){
+  strikeAnim=.085;
+  setTimeout(()=>{dipV-=2.6; tilt+=.05;},REDUCED?0:80);
+  /* ripple */
+  const r=ripples[ripIdx++%ripples.length]; r.t=0;
+  /* particles burst from the slit */
+  if(particles&&!REDUCED){
+    particles.life=0;
+    const arr=particles.pts.geometry.attributes.position.array;
+    for(let i=0;i<particles.vel.length;i++){
+      arr[i*3]=(Math.random()*.5-.25); arr[i*3+1]=2.35; arr[i*3+2]=.45+(Math.random()*.3-.15);
+      const a=Math.random()*Math.PI*2, sp=.4+Math.random()*.9;
+      particles.vel[i].set(Math.cos(a)*sp,.9+Math.random()*.9,Math.sin(a)*sp*.6);
+    }
+    particles.pts.geometry.attributes.position.needsUpdate=true;
+  }
+}
+
+/* ================= the knock ================= */
+let calmIdx=0;
+function floatText(txt,x,y){
+  if(REDUCED&&txt.indexOf("+1")<0)return;
+  const el=document.createElement("div");
+  el.className="floatMsg serif"; el.textContent=txt;
+  el.style.left=x+"px"; el.style.top=y+"px";
+  document.getElementById("floatLayer").appendChild(el);
+  setTimeout(()=>el.remove(),950);
+}
+function knock(fromAuto){
+  audioInit(); knockSound();
+  const now=performance.now();
+  streak=(now-lastHitAt<1600)?streak+1:1; lastHitAt=now;
+  sessionCount++; MT.count++;
+  if(MT.date!==todayStr()){MT={date:todayStr(),count:1}}
+  S.knocks++;
+  if(S.knockMeritDate!==todayStr()){S.knockMeritDate=todayStr(); S.knockMeritToday=0}
+  let meritGiven=false;
+  if(S.knockMeritToday<50){S.knockMeritToday++; S.merit++; meritGiven=true}
+  save(); saveMT();
+  strikeVisual(); renderCounts(true);
+  const r=canvas.getBoundingClientRect();
+  const fx=r.left+r.width/2+(Math.random()*70-35), fy=r.top+r.height*.34;
+  if(meritGiven)floatText(LANG==="en"?"+1 Merit":"+1 功德",fx,fy);
+  else if(sessionCount%5===0)floatText(CALM[calmIdx++%CALM.length],fx,fy);
+  if(!fromAuto&&navigator.vibrate)try{navigator.vibrate(8)}catch(e){}
+}
+
+/* ================= wiring ================= */
+const ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
+let downAt=0;
+canvas.addEventListener("pointerdown",e=>{downAt=performance.now()});
+canvas.addEventListener("pointerup",e=>{
+  if(performance.now()-downAt>450)return;
+  const r=canvas.getBoundingClientRect();
+  ptr.x=((e.clientX-r.left)/r.width)*2-1; ptr.y=-((e.clientY-r.top)/r.height)*2+1;
+  ray.setFromCamera(ptr,camera);
+  const hits=ray.intersectObject(fishG,true);
+  if(hits.length)knock(false);
+});
+document.getElementById("strikeBtn").addEventListener("click",()=>knock(false));
+window.addEventListener("keydown",e=>{
+  if(e.code!=="Space")return;
+  const tag=(document.activeElement&&document.activeElement.tagName)||"";
+  if(tag==="INPUT"||tag==="TEXTAREA"||tag==="BUTTON")return; /* focused buttons handle Space natively */
+  e.preventDefault(); knock(false);
+});
+function bindToggle(id,initial,fn){
+  const el=$(id); el.setAttribute("aria-pressed",initial?"true":"false");
+  el.addEventListener("click",()=>{const on=el.getAttribute("aria-pressed")!=="true";
+    el.setAttribute("aria-pressed",on?"true":"false"); fn(on)});
+  return el;
+}
+bindToggle("soundTgl",true,on=>{soundOn=on; if(on){audioInit(); knockSound()}});
+bindToggle("ambTgl",false,on=>{ambOn=on; audioInit(); if(AC)ambience(on)});
+let autoTimer=null;
+bindToggle("autoTgl",false,on=>{
+  document.getElementById("autoState").style.display=on?"inline":"none";
+  if(on){audioInit(); knock(true); autoTimer=setInterval(()=>{if(!document.hidden)knock(true)},1200)}
+  else{clearInterval(autoTimer); autoTimer=null}
+});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden&&AC&&AC.state==="running")AC.suspend();
+});
+try{buildScene()}catch(e){
+  /* WebGL unavailable: the strike button still counts and plays sound */
+  canvas.style.display="none";
+}
+renderCounts(false);
+</script>
+</body>
+</html>
