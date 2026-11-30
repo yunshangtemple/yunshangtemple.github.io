@@ -12,76 +12,83 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#f7efda">
+<meta name="theme-color" content="#151915">
 <style>
 :root{
-  --ink:#2b2118; --ink2:#5a4632; --paper:#f6efe3; --paper2:#efe4cf;
-  --gold:#c9962e; --gold2:#e7c268; --red:#a63d2a; --red2:#c8542f;
-  --jade:#4d7c59; --night:#1d2733; --card:#fffaf0; --line:#e0d0ac;
-  --shadow:0 6px 24px rgba(80,55,20,.14);
+  --room:#151915; --panel:#20251F; --ivory:#EEE8D8; --muted:#B2B8A6;
+  --amber:#D8AD64; --line:#3D4438; --walnut:#8D542F;
+  --panel2:#262B23; --inset:#12150F;
+  --serif:"Instrument Serif","Noto Serif SC","Songti SC",Georgia,serif;
+  --sans:"DM Sans","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  /* 旧变量名别名（JS 内联样式仍引用 --red 等） */
+  --ink:var(--ivory); --ink2:var(--muted); --paper:var(--room); --paper2:#1B201B;
+  --gold:var(--amber); --gold2:#E9CD93; --red:#C96F4A; --red2:#D98A5F;
+  --jade:#9DBE9C; --night:#10130F; --card:var(--panel);
+  --shadow:0 2px 14px rgba(0,0,0,.35);
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-body{font-family:"Noto Serif SC","Songti SC","STSong",serif;background:var(--paper);color:var(--ink);
-  background-image:radial-gradient(ellipse at 50% -10%,#fdf8ec 0%,transparent 55%),radial-gradient(rgba(160,120,60,.05) 1px,transparent 1px);background-size:auto,22px 22px;}
+body{font-family:var(--sans);background:var(--room);color:var(--ivory);
+  background-image:radial-gradient(ellipse at 50% -10%,rgba(216,173,100,.07) 0%,transparent 55%);}
 button{font-family:inherit;cursor:pointer}
 .hidden{display:none!important}
+:focus-visible{outline:2px solid var(--ivory);outline-offset:2px}
 
 /* ---------- 顶栏 ---------- */
-header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,#3a2c1c,#2b2118);color:#f3e5c3;
-  box-shadow:0 2px 14px rgba(0,0,0,.35)}
+header{position:sticky;top:0;z-index:50;background:var(--room);color:var(--ivory);
+  border-bottom:1px solid var(--line)}
 .hbar{max-width:1060px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.logo{font-size:22px;font-weight:900;letter-spacing:3px;color:var(--gold2)}
-.logo small{display:block;font-size:10px;letter-spacing:5px;color:#cbb27f;font-weight:400}
-.pill{background:rgba(255,240,200,.1);border:1px solid rgba(231,194,104,.45);border-radius:999px;padding:5px 12px;font-size:13px;display:flex;gap:6px;align-items:center}
-.pill b{color:var(--gold2);font-size:15px}
+.logo{font-family:var(--serif);font-size:22px;font-weight:400;letter-spacing:3px;color:var(--ivory)}
+.logo small{display:block;font-family:var(--sans);font-size:10px;letter-spacing:5px;color:var(--muted);font-weight:400}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;display:flex;gap:6px;align-items:center;color:var(--ivory)}
+.pill b{color:var(--amber);font-size:15px}
 .hbar .sp{flex:1}
-.iconbtn{background:none;border:1px solid rgba(231,194,104,.45);color:#f3e5c3;border-radius:999px;width:34px;height:34px;font-size:16px}
+.iconbtn{background:var(--panel);border:1px solid var(--line);color:var(--ivory);border-radius:6px;width:34px;height:34px;font-size:16px}
+.iconbtn:hover{border-color:var(--amber)}
 
 /* ---------- 山门场景 ---------- */
 .scene{max-width:1060px;margin:0 auto;padding:14px 14px 0}
-.scenebox{border-radius:18px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line);background:linear-gradient(180deg,#a8c6d8 0%,#cfdde0 34%,#e9e2c8 60%,#d9c9a3 100%)}
+.scenebox{border-radius:10px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line);background:#1B201B}
 .scenebox svg{display:block;width:100%;height:auto}
-.verse{text-align:center;padding:12px 10px 2px;color:var(--ink2);font-size:14px;letter-spacing:2px}
-.verse b{color:var(--red);font-size:16px;letter-spacing:4px}
+.verse{text-align:center;padding:12px 10px 2px;color:var(--muted);font-size:14px;letter-spacing:2px}
+.verse b{font-family:var(--serif);color:var(--amber);font-size:16px;letter-spacing:4px}
 
 /* ---------- 礼佛之旅 ---------- */
 .journey{max-width:1060px;margin:14px auto 0;padding:0 14px}
-.jcard{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px}
-.jcard h3{font-size:16px;letter-spacing:2px;color:var(--ink)}
-.jcard h3 span{float:right;font-size:12px;color:var(--ink2);letter-spacing:1px}
+.jcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:14px}
+.jcard h3{font-family:var(--serif);font-size:17px;font-weight:400;letter-spacing:2px;color:var(--ivory)}
+.jcard h3 span{float:right;font-family:var(--sans);font-size:12px;color:var(--muted);letter-spacing:1px}
 .steps{display:flex;gap:6px;margin-top:12px;overflow-x:auto;padding-bottom:6px}
-.step{flex:0 0 auto;width:74px;text-align:center;padding:9px 2px 7px;border-radius:12px;border:1.5px dashed #cdbb90;background:#fdf6e3;position:relative}
+.step{flex:0 0 auto;width:74px;text-align:center;padding:9px 2px 7px;border-radius:10px;border:1.5px dashed var(--line);background:var(--panel2);position:relative}
 .step .ic{font-size:22px;display:block}
-.step .nm{font-size:12px;margin-top:3px;color:var(--ink2)}
-.step.done{border-style:solid;border-color:var(--jade);background:#edf4e6}
+.step .nm{font-size:12px;margin-top:3px;color:var(--muted)}
+.step.done{border-style:solid;border-color:var(--jade);background:#232B20}
 .step.done::after{content:"✓";position:absolute;top:2px;right:6px;color:var(--jade);font-weight:900;font-size:13px}
-.step.now{border-color:var(--red2);border-style:solid;background:#fdf0e6;animation:pulse 1.6s infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(200,84,47,.35)}50%{box-shadow:0 0 0 6px rgba(200,84,47,0)}}
-.jbar{height:8px;background:#eadfc2;border-radius:99px;margin-top:10px;overflow:hidden}
-.jbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red2));border-radius:99px;transition:width .6s}
-.jnote{font-size:12px;color:var(--ink2);margin-top:7px}
+.step.now{border-color:var(--amber);border-style:solid;background:#2A2519;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(216,173,100,.35)}50%{box-shadow:0 0 0 6px rgba(216,173,100,0)}}
+.jbar{height:8px;background:var(--inset);border-radius:99px;margin-top:10px;overflow:hidden}
+.jbar i{display:block;height:100%;background:var(--amber);border-radius:99px;transition:width .6s}
+.jnote{font-size:12px;color:var(--muted);margin-top:7px}
 
 /* ---------- 仪式区 ---------- */
 main{max-width:1060px;margin:0 auto;padding:16px 14px 8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;position:relative;overflow:hidden}
-.card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,var(--gold),transparent)}
-.card h3{font-size:17px;letter-spacing:2px}
-.card h3 .tag{float:right;font-size:11px;background:#f3e3bb;color:#7a5a17;border-radius:99px;padding:2px 9px;letter-spacing:1px}
-.card .desc{font-size:13px;color:var(--ink2);line-height:1.7;margin:7px 0 10px;min-height:44px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:16px;position:relative;overflow:hidden}
+.card h3{font-family:var(--serif);font-size:18px;font-weight:400;letter-spacing:2px;color:var(--ivory)}
+.card h3 .tag{float:right;font-family:var(--sans);font-size:11px;background:var(--inset);border:1px solid var(--line);color:var(--amber);border-radius:99px;padding:2px 9px;letter-spacing:1px}
+.card .desc{font-size:13px;color:var(--muted);line-height:1.7;margin:7px 0 10px;min-height:44px}
 .stage{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0 2px}
-.bigbtn{background:linear-gradient(180deg,var(--red2),var(--red));color:#ffeec9;border:none;border-radius:999px;
-  padding:11px 26px;font-size:15px;letter-spacing:3px;box-shadow:0 4px 0 #7c2d1e,0 8px 16px rgba(140,50,20,.3);transition:.1s}
-.bigbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #7c2d1e}
-.bigbtn:disabled{filter:grayscale(.6);opacity:.55;transform:none;box-shadow:0 4px 0 #666}
-.goldbtn{background:linear-gradient(180deg,#e7c268,#c9962e);color:#4a3205;box-shadow:0 4px 0 #8a6a1c,0 8px 16px rgba(140,105,20,.3)}
-.goldbtn:active{box-shadow:0 1px 0 #8a6a1c}
-.minibtn{background:#fff;border:1.5px solid var(--gold);color:#7a5a17;border-radius:999px;padding:6px 15px;font-size:13px;letter-spacing:1px}
-.minibtn.on{background:var(--gold);color:#fff}
-.stat{font-size:13px;color:var(--ink2)}
-.stat b{color:var(--red);font-size:16px}
-.floater{position:absolute;font-weight:900;color:var(--gold);pointer-events:none;animation:floatUp 1.1s ease-out forwards;text-shadow:0 1px 0 #fff;z-index:5}
+.bigbtn{background:var(--amber);color:#1C1A12;border:none;border-radius:28px;
+  padding:12px 30px;font-size:15px;font-weight:600;letter-spacing:3px;box-shadow:var(--shadow);transition:.1s}
+.bigbtn:active{transform:translateY(1px)}
+.bigbtn:disabled{filter:grayscale(.5);opacity:.45;transform:none}
+.goldbtn{background:var(--walnut);color:var(--ivory)}
+.minibtn{background:var(--panel2);border:1px solid var(--line);color:var(--ivory);border-radius:6px;padding:6px 15px;font-size:13px;letter-spacing:1px}
+.minibtn:hover{border-color:var(--amber)}
+.minibtn.on{background:var(--amber);color:#1C1A12;border-color:var(--amber)}
+.stat{font-size:13px;color:var(--muted)}
+.stat b{color:var(--amber);font-size:16px}
+.floater{position:absolute;font-weight:900;color:var(--amber);pointer-events:none;animation:floatUp 1.1s ease-out forwards;text-shadow:0 2px 14px rgba(0,0,0,.35);z-index:5}
 @keyframes floatUp{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-64px) scale(1.25)}}
 
 /* 木鱼 */
@@ -93,10 +100,10 @@ main{max-width:1060px;margin:0 auto;padding:16px 14px 8px}
 .fishwrap:active .stick{transform:rotate(-8deg) translate(-8px,12px)}
 .ring108{width:120px;height:120px}
 .ring108 circle{fill:none;stroke-width:9}
-.ring108 .bgc{stroke:#eadfc2}
-.ring108 .fgc{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .2s}
-.ring108 text{font-size:26px;font-weight:900;fill:var(--ink)}
-.ring108 .sm{font-size:11px;fill:var(--ink2)}
+.ring108 .bgc{stroke:#2A2F27}
+.ring108 .fgc{stroke:var(--amber);stroke-linecap:round;transition:stroke-dashoffset .2s}
+.ring108 text{font-size:26px;font-weight:900;fill:var(--ivory)}
+.ring108 .sm{font-size:11px;fill:var(--muted)}
 
 /* 钟 */
 .bellwrap{cursor:pointer;user-select:none}
@@ -109,8 +116,8 @@ main{max-width:1060px;margin:0 auto;padding:16px 14px 8px}
 #smokeCanvas{position:absolute;inset:0;pointer-events:none}
 .incense-svg{position:absolute;bottom:0;left:50%;transform:translateX(-50%)}
 .scentrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.burnbar{width:230px;height:7px;background:#eadfc2;border-radius:99px;overflow:hidden}
-.burnbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e7c268,#c8542f)}
+.burnbar{width:230px;height:7px;background:var(--inset);border-radius:99px;overflow:hidden}
+.burnbar i{display:block;height:100%;width:0;background:var(--amber)}
 
 /* 拜佛 */
 .bowfig{transition:transform .8s ease}
@@ -120,63 +127,64 @@ main{max-width:1060px;margin:0 auto;padding:16px 14px 8px}
 
 /* 念珠 */
 .beads{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;max-width:300px}
-.bead{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#caa06a,#7a4a22 70%);border:1px solid #5d3715;transition:.15s}
-.bead.on{background:radial-gradient(circle at 35% 30%,#ffe9a8,var(--gold) 70%);border-color:#8a6a1c;transform:scale(1.18)}
+.bead{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8A5F36,#4A2E14 70%);border:1px solid #2E1C0C;transition:.15s}
+.bead.on{background:radial-gradient(circle at 35% 30%,#FFE9A8,var(--amber) 70%);border-color:var(--amber);transform:scale(1.18)}
 
 /* 抽签 */
 .tube{font-size:74px;cursor:pointer;user-select:none;display:inline-block}
 .tube.shake{animation:shake .12s 8}
 @keyframes shake{0%{transform:rotate(0)}25%{transform:rotate(-7deg) translateY(-4px)}75%{transform:rotate(7deg) translateY(2px)}100%{transform:rotate(0)}}
-.fortune{background:linear-gradient(180deg,#fff8e6,#fbeecd);border:1.5px solid var(--gold);border-radius:12px;padding:14px;width:100%;text-align:center}
-.fortune .lv{font-size:20px;font-weight:900;color:var(--red);letter-spacing:6px}
-.fortune .poem{font-size:16px;line-height:2;letter-spacing:2px;margin:8px 0;white-space:pre-line}
-.fortune .jie{font-size:13px;color:var(--ink2);line-height:1.8;text-align:left;background:rgba(255,255,255,.6);border-radius:8px;padding:9px 11px}
+.fortune{background:var(--panel2);border:1px solid var(--amber);border-radius:10px;padding:14px;width:100%;text-align:center}
+.fortune .lv{font-family:var(--serif);font-size:20px;font-weight:400;color:var(--red2);letter-spacing:6px}
+.fortune .poem{font-size:16px;line-height:2;letter-spacing:2px;margin:8px 0;white-space:pre-line;color:var(--ivory)}
+.fortune .jie{font-size:13px;color:var(--muted);line-height:1.8;text-align:left;background:rgba(0,0,0,.25);border-radius:6px;padding:9px 11px}
 
 /* 许愿墙 / 河灯 */
-textarea,input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;font-family:inherit;font-size:14px;background:#fffdf6;resize:vertical}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:6px;padding:10px;font-family:inherit;font-size:14px;background:var(--inset);color:var(--ivory);resize:vertical}
+textarea::placeholder,input::placeholder{color:#767E6C}
 .wall{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center}
-.wtag{background:linear-gradient(180deg,#c8542f,#a63d2a);color:#ffe9c4;border-radius:8px;padding:8px 10px;font-size:12px;max-width:150px;box-shadow:0 3px 8px rgba(140,50,20,.3);position:relative;word-break:break-all}
-.wtag::before{content:"";position:absolute;top:-6px;left:50%;width:2px;height:8px;background:#8a6a1c}
+.wtag{background:#6E3524;color:#F3E3C2;border-radius:6px;padding:8px 10px;font-size:12px;max-width:150px;box-shadow:var(--shadow);position:relative;word-break:break-all}
+.wtag::before{content:"";position:absolute;top:-6px;left:50%;width:2px;height:8px;background:var(--amber)}
 .wtag small{display:block;opacity:.75;margin-top:3px;font-size:10px}
-.pond{position:relative;width:100%;height:150px;border-radius:12px;background:linear-gradient(180deg,#274b63,#3d6a86 60%,#2c546e);overflow:hidden}
+.pond{position:relative;width:100%;height:150px;border-radius:10px;background:linear-gradient(180deg,#16232B,#1E3442 60%,#162A36);overflow:hidden;border:1px solid var(--line)}
 .lantern{position:absolute;font-size:30px;animation:drift linear forwards;filter:drop-shadow(0 0 12px rgba(255,190,80,.9))}
 @keyframes drift{from{transform:translateX(-40px) translateY(0)}to{transform:translateX(105vw) translateY(-8px)}}
-.pond .lwish{position:absolute;font-size:11px;color:#ffe9c4;text-shadow:0 1px 3px #000}
+.pond .lwish{position:absolute;font-size:11px;color:#FFE9C4;text-shadow:0 1px 3px #000}
 
 /* 打坐 */
-.breath{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#ffeec9,#e7c268 65%,#c9962e);display:flex;align-items:center;justify-content:center;font-size:17px;letter-spacing:3px;color:#5d4305;box-shadow:0 0 0 12px rgba(231,194,104,.18);transition:transform 4s ease-in-out}
+.breath{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#F3E3B3,var(--amber) 65%,#A87F3E);display:flex;align-items:center;justify-content:center;font-size:17px;letter-spacing:3px;color:#3A2C07;box-shadow:0 0 0 12px rgba(216,173,100,.14);transition:transform 4s ease-in-out}
 .timerow{display:flex;gap:6px}
 
 /* 功课与成就 */
 .quest{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
 .quest:last-child{border-bottom:none}
 .quest .qic{font-size:19px}
-.quest .qp{margin-left:auto;font-size:12px;color:var(--ink2);white-space:nowrap}
-.quest .claim{background:var(--jade);color:#fff;border:none;border-radius:99px;padding:4px 13px;font-size:12px}
-.quest .claim:disabled{background:#bbb}
+.quest .qp{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.quest .claim{background:var(--jade);color:#16210F;border:none;border-radius:28px;padding:4px 13px;font-size:12px}
+.quest .claim:disabled{background:#3A4036;color:var(--muted)}
 .badges{display:flex;flex-wrap:wrap;gap:8px}
-.badge{width:76px;text-align:center;font-size:11px;color:var(--ink2)}
-.badge .bic{width:52px;height:52px;margin:0 auto 4px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;background:#eee2c6;filter:grayscale(1);opacity:.45;border:2px solid #d8c69a}
-.badge.got .bic{filter:none;opacity:1;background:radial-gradient(circle,#ffeec9,#e7c268);border-color:var(--gold);box-shadow:0 3px 10px rgba(180,130,30,.35)}
-.lvbar{height:9px;background:#eadfc2;border-radius:99px;overflow:hidden;margin-top:6px}
-.lvbar i{display:block;height:100%;background:linear-gradient(90deg,var(--jade),var(--gold))}
+.badge{width:76px;text-align:center;font-size:11px;color:var(--muted)}
+.badge .bic{width:52px;height:52px;margin:0 auto 4px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;background:var(--panel2);filter:grayscale(1);opacity:.45;border:1px solid var(--line)}
+.badge.got .bic{filter:none;opacity:1;background:radial-gradient(circle,rgba(216,173,100,.38),rgba(216,173,100,.12));border-color:var(--amber);box-shadow:var(--shadow)}
+.lvbar{height:9px;background:var(--inset);border-radius:99px;overflow:hidden;margin-top:6px}
+.lvbar i{display:block;height:100%;background:var(--amber)}
 
 /* 签到日历 */
 .cal{display:flex;gap:5px;justify-content:center}
-.cal div{width:34px;height:40px;border-radius:8px;background:#f3ead2;border:1px solid var(--line);font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink2)}
-.cal div.on{background:var(--jade);color:#fff;border-color:var(--jade)}
+.cal div{width:34px;height:40px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted)}
+.cal div.on{background:var(--jade);color:#16210F;border-color:var(--jade)}
 .cal div.today{border-color:var(--red2);border-width:2px}
 
 /* 底部 */
-footer{max-width:1060px;margin:22px auto 0;padding:0 14px 34px;color:var(--ink2);font-size:12px;line-height:1.9;text-align:center}
-footer a{color:var(--gold);text-decoration:none}
+footer{max-width:1060px;margin:22px auto 0;padding:0 14px 34px;color:var(--muted);font-size:12px;line-height:1.9;text-align:center}
+footer a{color:var(--amber);text-decoration:none}
 
 /* 弹窗 */
-.modal{position:fixed;inset:0;background:rgba(30,20,8,.55);display:flex;align-items:center;justify-content:center;z-index:99;padding:18px}
-.modal .mbox{background:var(--card);border-radius:18px;max-width:420px;width:100%;padding:24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4);border:1px solid var(--gold)}
-.modal h3{letter-spacing:3px;font-size:19px}
-.modal p{font-size:14px;color:var(--ink2);line-height:1.9;margin:10px 0 16px;white-space:pre-line}
-.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);background:#2b2118;color:#ffeec9;padding:11px 22px;border-radius:999px;font-size:14px;letter-spacing:1px;z-index:120;transition:.35s;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:92vw;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(10,12,9,.66);display:flex;align-items:center;justify-content:center;z-index:99;padding:18px}
+.modal .mbox{background:var(--panel);border-radius:10px;max-width:420px;width:100%;padding:24px;text-align:center;box-shadow:var(--shadow);border:1px solid var(--line)}
+.modal h3{font-family:var(--serif);font-weight:400;letter-spacing:3px;font-size:19px;color:var(--ivory)}
+.modal p{font-size:14px;color:var(--muted);line-height:1.9;margin:10px 0 16px;white-space:pre-line}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);background:var(--panel2);border:1px solid var(--line);color:var(--ivory);padding:11px 22px;border-radius:999px;font-size:14px;letter-spacing:1px;z-index:120;transition:.35s;box-shadow:var(--shadow);max-width:92vw;text-align:center}
 .toast.show{transform:translateX(-50%) translateY(0)}
 @media(max-width:560px){.logo{font-size:19px}.card .desc{min-height:0}}
 </style>
@@ -190,8 +198,8 @@ footer a{color:var(--gold);text-decoration:none}
     <div class="pill">🪷 功德 <b id="uiMerit">0</b></div>
     <div class="pill">🏅 <span id="uiLevel">初入山门</span></div>
     <div class="pill">🔥 连签 <b id="uiStreak">0</b> 天</div>
-    <a class="pill" href="game.html" style="text-decoration:none;background:linear-gradient(180deg,#d9a441,#b3771d);color:#fff;border-color:#8a6a1c">🎮 3D 游戏版</a>
-    <a class="pill" href="muyu.html" style="text-decoration:none;background:linear-gradient(180deg,#4a5d43,#33402e);color:#f0e9d6;border-color:#232a20">🪔 3D 木鱼</a>
+    <a class="pill" href="game.html" style="text-decoration:none;background:var(--amber);color:#1C1A12;border-color:var(--amber)">🎮 3D 游戏版</a>
+    <a class="pill" href="muyu.html" style="text-decoration:none;background:#33402E;color:var(--ivory);border-color:var(--line)">🪔 3D 木鱼</a>
     <button class="iconbtn" id="soundBtn" title="声音开关">🔔</button>
     <button class="iconbtn" id="langBtn" title="Language" style="font-size:13px;font-weight:700;width:auto;padding:0 10px">EN</button>
   </div>
@@ -263,7 +271,7 @@ footer a{color:var(--gold);text-decoration:none}
 
 <footer>
   云上清凉寺 · 一座开在云端的小庙 —— 上香、敲钟、木鱼、念珠、抽签、许愿、放灯、打坐，皆是游戏，图个心静。<br>
-  玩法参考了开源与公开作品：Still Temple（静寺）、Temple of Merit、Zen Temple、Incense Offering 等，在此致谢。<br>
+  玩法参考了开源与公开作品：Still Temple（静寺）、Temple of Merit、Zen Temple、Incense Offering 等，木鱼与暮色场景的设计思路参考了 VibeFather 的开源模板（CC BY-NC），在此致谢。<br>
   进度只保存在你自己的浏览器里，不收集任何信息。愿你今日无烦忧。🙏
 </footer>
 
@@ -604,7 +612,7 @@ const FORTUNES_EN=[
 
 /* ================= 初始化 ================= */
 /* ================= 双语（DOM 翻译层） ================= */
-const DICT={"云上清凉寺":"Qingliang Temple","清凉寺":"Qingliang Temple","大雄宝殿":"Main Hall","钟楼":"Bell Tower","山门":"Temple Gate","宝鼎":"Incense Burner","阿弥陀佛":"Amitabha","静坐":"Sit in stillness","🪷 功德":"🪷 Merit","🔥 连签":"🔥 Streak","天":" days","当前称号":"Current title","，距下一称号还差":" — next title in ","功德。":" merit.","—（已至圆满）":"— (highest reached)","🚶 今日礼佛之旅":"🚶 Today's Temple Journey","按顺序走完十一处，今日功课圆满，另有圆满功德相赠。":"Complete all eleven stations in order for a completion merit bonus.","📜 今日功课":"📜 Daily Quests","每日刷新":" · refreshes daily","每天随机三项功课，完成领取额外功德。":"Three random quests each day — finish them for bonus merit.","🏅 修行成就":"🏅 Achievements","许愿墙还空着，来挂第一块牌。":"The wishing wall is empty — hang the first plaque.","🌙 放生池 · 河灯顺水而去":"🌙 Release Pond · lanterns drifting away","🎮 3D 游戏版":"🎮 3D Game","🪔 3D 木鱼":"🪔 3D Wooden Fish","轻点水盆净手：":"Tap the basin to purify: ","已敲":"Rung ","/ 3 声":"/ 3 tolls","今日已敲":"Today: ","下 · 累计":" knocks · total ","已拜":"Bows: ","/ 3 拜":"/ 3 bows","/ 108 · 已数满":"/ 108 · complete","选香后点「点香」":"Choose an incense, then light it","点香":"Light","沉香":"Agarwood","檀香":"Sandalwood","莲花":"Lotus","桂花":"Osmanthus","签 到":"Check in","今日已签到 ✓":"Checked in ✓","连签":"Streak ","天，明日再来。":" days — see you tomorrow.","已连签":"Streak ","天，签到功德 +10 起。":" days · check-in merit +10 & up.","摇 签":"Shake & Draw","默念所问之事，点签筒摇签":"Think of your question, then tap the tube","解签：":"Reading: ","挂上许愿墙":"Hang on the Wall","写下你的心愿（40 字以内）……":"Write your wish (max 40 chars)…","1 分钟":"1 min","3 分钟":"3 min","5 分钟":"5 min","已领 ✓":"Claimed ✓","领 +10":"Claim +10","功课完成，功德 +10":"Quest done · Merit +10","一串念珠数满，功德 +10":"Full string counted · Merit +10","三拜礼成，功德 +6":"Three bows · Merit +6","上香礼成，功德 +5":"Incense offered · Merit +5","净手礼成，功德 +2":"Hands purified · Merit +2","钟声三响，功德 +9":"Three bell tolls · Merit +9","愿望已挂上墙，功德 +3":"Wish hung · Merit +3","打坐圆满，功德 +10":"Meditation complete · Merit +10","河灯放出去了，功德 +5":"Lantern released · Merit +5","先写下心愿再挂牌 🙏":"Write your wish first 🙏","一炷香燃尽，功德 +5。明日可再来上香。":"The incense burned out · Merit +5. Come again tomorrow.","今日已上过香，余香未散。":"Incense already offered today — its fragrance lingers.","好":"OK","写下你的心愿……":"Write your wish…","欢迎来到云上清凉寺 🙏":"Welcome to Qingliang Temple 🙏","这里是一座开在云端的小庙。\n从山门签到开始，依次净手、敲钟、上香、拜佛、敲木鱼、数念珠、抽签、许愿、放河灯、打坐——走完今日礼佛之旅，攒功德、升称号、解锁成就。\n\n不急，慢慢来。先去签个到吧。":"A small temple in the clouds.\nStart at the gate: check in, purify your hands, ring the bell, offer incense, bow, knock the wooden fish, count beads, draw a fortune, make a wish, release a lantern, meditate — complete today's journey to earn merit, titles and achievements.\n\nNo hurry. Check in first.","云上清凉寺 · 一座开在云端的小庙 —— 上香、敲钟、木鱼、念珠、抽签、许愿、放灯、打坐，皆是游戏，图个心静。":"Qingliang Temple — a small temple in the clouds. Incense, bells, wooden fish, beads, fortunes, wishes, lanterns, meditation: a game, for a quieter mind.","玩法参考了开源与公开作品：Still Temple（静寺）、Temple of Merit、Zen Temple、Incense Offering 等，在此致谢。":"Inspired by open works — Still Temple, Temple of Merit, Zen Temple, Incense Offering — with thanks.","进度只保存在你自己的浏览器里，不收集任何信息。愿你今日无烦忧。🙏":"Progress is saved only in your own browser; nothing is collected. May your day be free of worries. 🙏","净 手":"Purify","敲 钟":"Ring the Bell","点 香":"Light Incense","合十礼拜":"Bow in Prayer","拨一颗珠":"Count a Bead","放河灯":"Release Lantern","开始打坐":"Start Meditation","桂香":"Osmanthus","莲香":"Lotus","山不在高，有心则灵。完整的礼佛流程，做成一个安静的小游戏。":"The mountain need not be high — a sincere heart is enough. A full temple visit, made into a quiet little game.","每下 +1 功德（每日计功德上限 50 下），点木鱼或按空格":"+1 merit per knock (max 50 merit/day) — tap the fish or press Space","下":" knocks","本串":"This string: ","串":" strings","写给河灯的一句话（可留空）":"A few words for the lantern (optional)","烟气平稳，安神":"Steady smoke — calming","烟厚而沉，静心":"Thick, deep smoke — stills the mind","清甜微辛，醒神":"Sweet with a hint of spice — refreshing","清淡带粉，净心":"Light and powdery — purifies the mind","声音开关":"Toggle sound","· 山不在高，有心则灵。完整的礼佛流程，做成一个安静的小游戏。":"· The mountain need not be high — a sincere heart is enough. A full temple visit, made into a quiet little game.","云上清凉寺山门":"Qingliang Temple — the mountain gate"};
+const DICT={"云上清凉寺":"Qingliang Temple","清凉寺":"Qingliang Temple","大雄宝殿":"Main Hall","钟楼":"Bell Tower","山门":"Temple Gate","宝鼎":"Incense Burner","阿弥陀佛":"Amitabha","静坐":"Sit in stillness","🪷 功德":"🪷 Merit","🔥 连签":"🔥 Streak","天":" days","当前称号":"Current title","，距下一称号还差":" — next title in ","功德。":" merit.","—（已至圆满）":"— (highest reached)","🚶 今日礼佛之旅":"🚶 Today's Temple Journey","按顺序走完十一处，今日功课圆满，另有圆满功德相赠。":"Complete all eleven stations in order for a completion merit bonus.","📜 今日功课":"📜 Daily Quests","每日刷新":" · refreshes daily","每天随机三项功课，完成领取额外功德。":"Three random quests each day — finish them for bonus merit.","🏅 修行成就":"🏅 Achievements","许愿墙还空着，来挂第一块牌。":"The wishing wall is empty — hang the first plaque.","🌙 放生池 · 河灯顺水而去":"🌙 Release Pond · lanterns drifting away","🎮 3D 游戏版":"🎮 3D Game","🪔 3D 木鱼":"🪔 3D Wooden Fish","轻点水盆净手：":"Tap the basin to purify: ","已敲":"Rung ","/ 3 声":"/ 3 tolls","今日已敲":"Today: ","下 · 累计":" knocks · total ","已拜":"Bows: ","/ 3 拜":"/ 3 bows","/ 108 · 已数满":"/ 108 · complete","选香后点「点香」":"Choose an incense, then light it","点香":"Light","沉香":"Agarwood","檀香":"Sandalwood","莲花":"Lotus","桂花":"Osmanthus","签 到":"Check in","今日已签到 ✓":"Checked in ✓","连签":"Streak ","天，明日再来。":" days — see you tomorrow.","已连签":"Streak ","天，签到功德 +10 起。":" days · check-in merit +10 & up.","摇 签":"Shake & Draw","默念所问之事，点签筒摇签":"Think of your question, then tap the tube","解签：":"Reading: ","挂上许愿墙":"Hang on the Wall","写下你的心愿（40 字以内）……":"Write your wish (max 40 chars)…","1 分钟":"1 min","3 分钟":"3 min","5 分钟":"5 min","已领 ✓":"Claimed ✓","领 +10":"Claim +10","功课完成，功德 +10":"Quest done · Merit +10","一串念珠数满，功德 +10":"Full string counted · Merit +10","三拜礼成，功德 +6":"Three bows · Merit +6","上香礼成，功德 +5":"Incense offered · Merit +5","净手礼成，功德 +2":"Hands purified · Merit +2","钟声三响，功德 +9":"Three bell tolls · Merit +9","愿望已挂上墙，功德 +3":"Wish hung · Merit +3","打坐圆满，功德 +10":"Meditation complete · Merit +10","河灯放出去了，功德 +5":"Lantern released · Merit +5","先写下心愿再挂牌 🙏":"Write your wish first 🙏","一炷香燃尽，功德 +5。明日可再来上香。":"The incense burned out · Merit +5. Come again tomorrow.","今日已上过香，余香未散。":"Incense already offered today — its fragrance lingers.","好":"OK","写下你的心愿……":"Write your wish…","欢迎来到云上清凉寺 🙏":"Welcome to Qingliang Temple 🙏","这里是一座开在云端的小庙。\n从山门签到开始，依次净手、敲钟、上香、拜佛、敲木鱼、数念珠、抽签、许愿、放河灯、打坐——走完今日礼佛之旅，攒功德、升称号、解锁成就。\n\n不急，慢慢来。先去签个到吧。":"A small temple in the clouds.\nStart at the gate: check in, purify your hands, ring the bell, offer incense, bow, knock the wooden fish, count beads, draw a fortune, make a wish, release a lantern, meditate — complete today's journey to earn merit, titles and achievements.\n\nNo hurry. Check in first.","云上清凉寺 · 一座开在云端的小庙 —— 上香、敲钟、木鱼、念珠、抽签、许愿、放灯、打坐，皆是游戏，图个心静。":"Qingliang Temple — a small temple in the clouds. Incense, bells, wooden fish, beads, fortunes, wishes, lanterns, meditation: a game, for a quieter mind.","玩法参考了开源与公开作品：Still Temple（静寺）、Temple of Merit、Zen Temple、Incense Offering 等，木鱼与暮色场景的设计思路参考了 VibeFather 的开源模板（CC BY-NC），在此致谢。":"Inspired by open works — Still Temple, Temple of Merit, Zen Temple, Incense Offering — and by VibeFather's open templates (CC BY-NC) for the wooden fish and dusk scene, with thanks.","进度只保存在你自己的浏览器里，不收集任何信息。愿你今日无烦忧。🙏":"Progress is saved only in your own browser; nothing is collected. May your day be free of worries. 🙏","净 手":"Purify","敲 钟":"Ring the Bell","点 香":"Light Incense","合十礼拜":"Bow in Prayer","拨一颗珠":"Count a Bead","放河灯":"Release Lantern","开始打坐":"Start Meditation","桂香":"Osmanthus","莲香":"Lotus","山不在高，有心则灵。完整的礼佛流程，做成一个安静的小游戏。":"The mountain need not be high — a sincere heart is enough. A full temple visit, made into a quiet little game.","每下 +1 功德（每日计功德上限 50 下），点木鱼或按空格":"+1 merit per knock (max 50 merit/day) — tap the fish or press Space","下":" knocks","本串":"This string: ","串":" strings","写给河灯的一句话（可留空）":"A few words for the lantern (optional)","烟气平稳，安神":"Steady smoke — calming","烟厚而沉，静心":"Thick, deep smoke — stills the mind","清甜微辛，醒神":"Sweet with a hint of spice — refreshing","清淡带粉，净心":"Light and powdery — purifies the mind","声音开关":"Toggle sound","· 山不在高，有心则灵。完整的礼佛流程，做成一个安静的小游戏。":"· The mountain need not be high — a sincere heart is enough. A full temple visit, made into a quiet little game.","云上清凉寺山门":"Qingliang Temple — the mountain gate"};
 const DREG=[[/^签到成功，功德 \+(\d+)（连签 (\d+) 天）$/,m=>`Checked in · Merit +${m[1]} (${m[2]}-day streak)`],[/^累计打坐 (\d+) 分钟$/,m=>`Meditated ${m[1]} min in total`],[/^周([日一二三四五六])$/,m=>({日:"Sun",一:"Mon",二:"Tue",三:"Wed",四:"Thu",五:"Fri",六:"Sat"})[m[1]]]];
 function trText(s){const t=s.trim();if(!t||!/[一-鿿]/.test(t))return s;if(DICT[t])return s.replace(t,DICT[t]);for(const[re,fn]of DREG){const m=t.match(re);if(m)return s.replace(t,fn(m))}return s}
 function trNode(n){if(n.nodeType===3){const v=trText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}else if(n.nodeType===1&&n.tagName!=="SCRIPT"&&n.tagName!=="STYLE"){if(n.placeholder&&DICT[n.placeholder])n.placeholder=DICT[n.placeholder];if(n.title&&DICT[n.title])n.title=DICT[n.title];const _alt=n.getAttribute&&n.getAttribute("alt");if(_alt&&DICT[_alt])n.setAttribute("alt",DICT[_alt]);n.childNodes.forEach(trNode)}}
@@ -623,11 +631,11 @@ if(!localStorage.getItem("templeVisited")){localStorage.setItem("templeVisited",
 .card:nth-child(5){animation-delay:.2s}.card:nth-child(6){animation-delay:.25s}.card:nth-child(7){animation-delay:.3s}
 .card:nth-child(8){animation-delay:.35s}.card:nth-child(9){animation-delay:.4s}.card:nth-child(10){animation-delay:.45s}.card:nth-child(11){animation-delay:.5s}
 @keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.step.next{border-color:#b3541e;background:#ffeec9;box-shadow:0 0 0 3px rgba(217,164,65,.35);animation:nextPulse 1.6s ease-in-out infinite}
-@keyframes nextPulse{50%{box-shadow:0 0 0 6px rgba(217,164,65,.12)}}
+.step.next{border-color:var(--amber);background:#2A2519;box-shadow:0 0 0 3px rgba(216,173,100,.30);animation:nextPulse 1.6s ease-in-out infinite}
+@keyframes nextPulse{50%{box-shadow:0 0 0 6px rgba(216,173,100,.10)}}
 .card.flash{animation:flashRing 1.2s ease-in-out 2}
-@keyframes flashRing{50%{box-shadow:0 0 0 6px rgba(179,84,30,.45)}}
-#nextChip{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;background:linear-gradient(180deg,#d9a441,#b3771d);color:#fff;border:none;border-radius:999px;padding:11px 22px;font-size:14.5px;font-weight:700;box-shadow:0 6px 18px rgba(90,60,10,.4);cursor:pointer;font-family:inherit}
+@keyframes flashRing{50%{box-shadow:0 0 0 6px rgba(216,173,100,.45)}}
+#nextChip{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;background:var(--amber);color:#1C1A12;border:none;border-radius:999px;padding:11px 22px;font-size:14.5px;font-weight:700;box-shadow:0 2px 14px rgba(0,0,0,.35);cursor:pointer;font-family:inherit}
 #petalCv{position:fixed;inset:0;pointer-events:none;z-index:5}
 </style>
 <script>
